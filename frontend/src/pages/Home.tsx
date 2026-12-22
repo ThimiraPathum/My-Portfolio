@@ -23,7 +23,8 @@ export default function Home() {
     { label: 'Email', icon: FiMail, href: settings.social_email ? `mailto:${settings.social_email}` : '' },
   ].filter(social => social.href);
 
-  if (isLoading) return null;
+  // First visit only: hold the photo back rather than swapping one portrait for another.
+  const photoPending = isLoading && !settings.profile_photo;
 
   return (
     <div className="portfolio-home relative">
@@ -49,7 +50,7 @@ export default function Home() {
               </Link>
               <ResumeLink />
             </div>
-            {socials.length > 0 && <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 md:justify-start">
+            {(isLoading || socials.length > 0) && <div className="mt-6 flex min-h-11 flex-wrap items-center justify-center gap-x-6 gap-y-1 md:justify-start">
               {socials.map(({ label, icon: Icon, href }) => (
                 <a key={label} href={href} target={label === 'Email' ? undefined : '_blank'} rel="noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 rounded-sm hero-social text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700">
@@ -61,7 +62,7 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
             className="order-1 mx-auto w-48 sm:w-60 md:order-2 md:mr-0 md:w-full md:max-w-[360px]">
             <div className="hero-portrait aspect-square overflow-hidden rounded-full">
-              <img src={settings.profile_photo ? getSafeUrl(settings.profile_photo) : '/profile.webp'} alt={name}
+              {!photoPending && <img src={settings.profile_photo ? getSafeUrl(settings.profile_photo) : '/profile.webp'} alt={name}
                 className="h-full w-full object-cover"
                 style={{ objectPosition: settings.profile_photo ? 'center' : 'right' }}
                 fetchPriority="high"
@@ -69,7 +70,7 @@ export default function Home() {
                   if (event.currentTarget.getAttribute('src') === '/profile.webp') return;
                   event.currentTarget.src = '/profile.webp';
                   event.currentTarget.style.objectPosition = 'right';
-                }} />
+                }} />}
             </div>
           </motion.div>
         </div>

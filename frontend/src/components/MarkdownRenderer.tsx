@@ -8,6 +8,7 @@ const CodeBlock = lazy(() => import('./CodeBlock'));
 interface MarkdownRendererProps {
   content: string;
   className?: string;
+  variant?: 'default' | 'article';
 }
 
 const components: Components = {
@@ -114,11 +115,17 @@ const components: Components = {
 export default function MarkdownRenderer({
   content,
   className = "",
+  variant = 'default',
 }: MarkdownRendererProps) {
   if (!content) return null;
   return (
-    <div className={`max-w-none ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+    <div className={`max-w-none ${variant === 'article' ? 'article-prose' : ''} ${className}`}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={variant === 'article' ? {
+        ...components,
+        a: ({ href, children }) => /^\d+$/.test(String(children)) ? (
+          <sup className="article-citation"><a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Source ${String(children)}`}>[{children}]</a></sup>
+        ) : <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
+      } : components}>
         {content}
       </ReactMarkdown>
     </div>

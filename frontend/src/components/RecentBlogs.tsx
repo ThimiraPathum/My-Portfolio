@@ -1,4 +1,5 @@
 import LoadError from './LoadError';
+import SectionTitle from './SectionTitle';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
@@ -42,20 +43,17 @@ export default function RecentBlogs() {
   if (!loading && !error && blogs.length === 0) return null;
 
   return (
-    <section id="blog-preview-section" aria-busy={loading} className="py-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <section id="blog-preview-section" aria-busy={loading} className="py-20 px-5 sm:px-6">
+      <div className="section-container">
         {/* Section Heading — Shares exact max-w-6xl container with zero extra offsets */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }} 
           whileInView={{ opacity: 1, y: 0 }} 
           viewport={{ once: true, margin: '-50px' }}
           transition={{ duration: 0.5 }}
-          className="mb-12"
+          className="mb-8"
         >
-          <h2 className="section-heading mb-4">
-            Recent <span className="gradient-text">Thoughts</span>
-          </h2>
-          <div className="h-px w-24 rounded-full" style={{ background: 'linear-gradient(to right, var(--accent-secondary), var(--accent-primary))' }} />
+          <SectionTitle lead="Recent" accent="Thoughts" />
         </motion.div>
 
         {!loading && !error && blogs.length === 0 && <p className="py-8 text-sm text-stone-600">Articles will appear here when published.</p>}
@@ -101,7 +99,8 @@ export default function RecentBlogs() {
                             <div className="w-full aspect-[16/9] overflow-hidden" style={{ borderBottom: '1px solid var(--border)' }}>
                               <img
                                 src={getSafeUrl(blog.cover_image)}
-                                alt={blog.title}
+                                alt=""
+                                loading="lazy"
                                 className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                               />
                             </div>
@@ -110,8 +109,8 @@ export default function RecentBlogs() {
                           {/* Card Content Area below Image */}
                           <div className="p-6 flex flex-col justify-between flex-1">
                             <div>
-                              <div className="mono text-xs mb-2.5 flex items-center gap-2" style={{ color: 'var(--accent-secondary)' }}>
-                                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                              <div className="text-xs mb-2.5 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
+                                <span className="w-1.5 h-1.5 rounded-full bg-orange-600" />
                                 {displayDate ? new Date(displayDate).toLocaleDateString('en-US', {
                                   month: 'short', day: 'numeric', year: 'numeric'
                                 }) : 'Recently Published'}

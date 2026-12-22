@@ -3,7 +3,7 @@ import { usePublishedBlogs } from '../hooks/usePublishedBlogs';
 import Brand from './Brand';
 import { useSettings } from '../context/useSettings';
 import { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiMenu, FiX } from 'react-icons/fi';
 
@@ -11,7 +11,7 @@ interface NavItem {
   key: string;
   label: string;
   sectionId?: string;
-  route?: string;
+  route: string;
 }
 
 const navItems: NavItem[] = [
@@ -30,7 +30,6 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState<string>('home-section');
   const location = useLocation();
   const { settings, isLoading } = useSettings();
-  const navigate = useNavigate();
   const hasPosts = usePublishedBlogs();
   const visibleItems = navItems.filter(item => item.key !== 'blog' || hasPosts);
   const menuOpen = menuLocation === location.key;
@@ -64,20 +63,10 @@ export default function Navbar() {
     };
   }, [location.pathname, isLoading]);
 
-  // Keep homepage section scrolling; elsewhere open the destination page directly.
-  const handleNavClick = (item: NavItem) => {
-    setMenuOpen(false);
-
-    // Avoid mounting the homepage as an intermediate destination.
-    if (item.route && (location.pathname !== '/' || !item.sectionId)) {
-      navigate(item.route);
-      return;
-    }
-
-    if (item.sectionId) {
-      navigate({ pathname: '/', hash: `#${item.sectionId}` });
-    }
-  };
+  // On the homepage, links scroll to their section; elsewhere they open the page.
+  const linkTo = (item: NavItem) => location.pathname === '/' && item.sectionId
+    ? { pathname: '/', hash: `#${item.sectionId}` }
+    : item.route;
 
   const isItemActive = (item: NavItem) => {
     if (location.pathname === '/' && item.sectionId) {
@@ -85,7 +74,7 @@ export default function Navbar() {
     }
     if (item.key === 'projects' && location.pathname.startsWith('/project/')) return true;
     return item.route === location.pathname ||
-      (item.route !== '/' && Boolean(item.route && location.pathname.startsWith(`${item.route}/`)));
+      (item.route !== '/' && location.pathname.startsWith(`${item.route}/`));
   };
 
   return (
@@ -99,22 +88,24 @@ export default function Navbar() {
     >
       <div className="site-container h-16 flex items-center justify-between">
         {/* Brand Logo */}
-        <button
-          onClick={() => handleNavClick(navItems[0])}
-          className="flex min-w-0 items-center cursor-pointer rounded-xl bg-transparent border-0 p-0 mr-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700"
+        <Link
+          to={linkTo(navItems[0])}
+          onClick={() => setMenuOpen(false)}
+          className="flex min-w-0 items-center rounded-xl mr-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700"
         >
           <Brand name={settings.home_name || 'Thimira Pathum'} />
-        </button>
+        </Link>
 
         {/* Desktop Sticky Nav Links */}
         <div className="hidden xl:flex items-center gap-1">
           {visibleItems.map((item) => {
             const isActive = isItemActive(item);
             return (
-              <button
+              <Link
                 key={item.key}
-                onClick={() => handleNavClick(item)}
-                className="nav-link relative min-h-11 px-3 py-2 text-sm font-medium cursor-pointer bg-transparent border-0 transition-colors duration-200"
+                to={linkTo(item)}
+                aria-current={isActive ? 'page' : undefined}
+                className="nav-link relative inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium transition-colors duration-200"
                 style={{
                   color: isActive ? 'var(--accent-primary)' : 'var(--nav-text)',
                   fontWeight: isActive ? 600 : 500,
@@ -137,7 +128,7 @@ export default function Navbar() {
                     }}
                   />
                 )}
-              </button>
+              </Link>
             );
           })}
           <ResumeLink compact />
@@ -146,10 +137,10 @@ export default function Navbar() {
         {/* Mobile Hamburger Toggle */}
         <div className="flex items-center gap-3 xl:hidden">
           <button
-            className="p-2 transition-colors cursor-pointer"
+            className="icon-button"
             style={{ color: 'var(--nav-text)' }}
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
           >
@@ -175,10 +166,12 @@ export default function Navbar() {
               {visibleItems.map((item) => {
                 const isActive = isItemActive(item);
                 return (
-                  <button
+                  <Link
                     key={item.key}
-                    onClick={() => handleNavClick(item)}
-                    className="nav-link px-4 py-3 rounded-lg text-sm font-medium transition-all text-left cursor-pointer bg-transparent border-0"
+                    to={linkTo(item)}
+                    onClick={() => setMenuOpen(false)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className="nav-link flex min-h-11 items-center px-4 py-3 rounded-lg text-sm font-medium transition-colors"
                     style={{
                       color: isActive ? 'var(--accent-primary)' : 'var(--nav-text)',
                       backgroundColor: isActive ? 'rgba(232, 116, 29, 0.08)' : 'transparent',
@@ -186,7 +179,7 @@ export default function Navbar() {
                     }}
                   >
                     {item.label}
-                  </button>
+                  </Link>
                 );
               })}
               <ResumeLink compact />

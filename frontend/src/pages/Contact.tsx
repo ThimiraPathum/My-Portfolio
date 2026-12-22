@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiSend, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { sendMessage } from '../api';
+import { errorMessage } from '../api/errors';
+import SectionTitle from '../components/SectionTitle';
 import toast from 'react-hot-toast';
 
 export default function Contact() {
@@ -29,8 +31,8 @@ export default function Contact() {
       await sendMessage(form);
       toast.success("Message sent! Thimira will get back to you soon.");
       setForm({ name: '', email: '', subject: '', message: '' });
-    } catch {
-      toast.error('Failed to send message. Please try again.');
+    } catch (error) {
+      toast.error(errorMessage(error, 'Failed to send message. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -43,15 +45,12 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact-section" className="pt-24 pb-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <section id="contact-section" className="pt-24 pb-20 px-5 sm:px-6">
+      <div className="section-container">
         {/* Heading */}
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
-          <h1 className="section-heading mb-4">
-            Get In <span className="gradient-text">Touch</span>
-          </h1>
-          <div className="h-px w-24 rounded-full" style={{ background: 'linear-gradient(to right, var(--accent-secondary), var(--accent-primary))' }} />
-          <p className="text-sm mt-4 max-w-xl" style={{ color: 'var(--text-secondary)' }}>
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+          <SectionTitle lead="Get In" accent="Touch" />
+          <p className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Interested in collaboration, project ideas, or technology conversations?
             Let's connect and build something meaningful.
           </p>
@@ -60,33 +59,33 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           {/* Contact form */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="lg:col-span-3 glass p-8"
+            className="lg:col-span-3 glass p-5 sm:p-8"
           >
-            <h3 className="text-base font-semibold mb-6" style={{ color: 'var(--text-primary)' }}>Send a Message</h3>
+            <h2 className="text-base font-semibold mb-6" style={{ color: 'var(--text-primary)' }}>Send a Message</h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs mono mb-1.5" style={{ color: 'var(--text-secondary)' }}>Your Name</label>
-                  <input type="text" name="name" value={form.name} onChange={handleChange}
+                  <label htmlFor="contact-name" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Your Name</label>
+                  <input type="text" id="contact-name" name="name" required autoComplete="name" maxLength={100} value={form.name} onChange={handleChange}
                     placeholder="John Smith" className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all" style={inputStyle} />
                 </div>
                 <div>
-                  <label className="block text-xs mono mb-1.5" style={{ color: 'var(--text-secondary)' }}>Your Email</label>
-                  <input type="email" name="email" value={form.email} onChange={handleChange}
+                  <label htmlFor="contact-email" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Your Email</label>
+                  <input type="email" id="contact-email" name="email" required autoComplete="email" value={form.email} onChange={handleChange}
                     placeholder="john@email.com" className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all" style={inputStyle} />
                 </div>
               </div>
               <div>
-                <label className="block text-xs mono mb-1.5" style={{ color: 'var(--text-secondary)' }}>Subject</label>
-                <input type="text" name="subject" value={form.subject} onChange={handleChange}
+                <label htmlFor="contact-subject" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Subject</label>
+                <input type="text" id="contact-subject" name="subject" required maxLength={255} value={form.subject} onChange={handleChange}
                   placeholder="Project Collaboration" className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all" style={inputStyle} />
               </div>
               <div>
-                <label className="block text-xs mono mb-1.5" style={{ color: 'var(--text-secondary)' }}>Message</label>
-                <textarea name="message" value={form.message} onChange={handleChange}
+                <label htmlFor="contact-message" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>Message</label>
+                <textarea id="contact-message" name="message" required value={form.message} onChange={handleChange}
                   rows={5} placeholder="Tell me what's on your mind..."
                   className="w-full rounded-xl px-4 py-3 text-sm outline-none resize-none transition-all" style={inputStyle} />
               </div>
@@ -99,16 +98,16 @@ export default function Contact() {
 
           {/* Social links */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             className="lg:col-span-2 space-y-4"
           >
             <div className="glass p-6">
-              <h4 className="text-sm font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>Connect With Me</h4>
+              <h2 className="text-base font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>Connect With Me</h2>
               <div className="space-y-3">
                 {socials.map(({ icon: Icon, label, value, href }) => (
-                  <a key={label} href={href} target="_blank" rel="noreferrer"
+                  <a key={label} href={href} target={label === 'Email' ? undefined : '_blank'} rel="noreferrer"
                     className="flex items-center gap-3 p-3.5 rounded-xl transition-all group"
                     style={{ border: '1px solid var(--border)' }}
                     onMouseEnter={(e) => {
@@ -124,8 +123,8 @@ export default function Contact() {
                       <Icon style={{ color: 'var(--accent-primary)' }} size={16} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[11px] mono" style={{ color: 'var(--text-secondary)' }}>{label}</div>
-                      <div className="text-xs truncate" style={{ color: 'var(--text-primary)' }}>{value}</div>
+                      <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>{label}</div>
+                      <div className="text-sm truncate" style={{ color: 'var(--text-primary)' }}>{value.replace(/^https?:\/\/(www\.)?/, '')}</div>
                     </div>
                   </a>
                 ))}
@@ -133,9 +132,8 @@ export default function Contact() {
             </div>
 
             <div className="glass p-5 text-center">
-              <div className="mono text-xs mb-2" style={{ color: 'var(--accent-secondary)', opacity: 0.6 }}>{'>'} availability</div>
-              <div className="text-sm" style={{ color: 'var(--text-primary)' }}>Open to collaborations</div>
-              <div className="text-xs mono mt-1" style={{ color: 'var(--text-secondary)' }}>&amp; project conversations</div>
+              <div className="mb-2 text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>Availability</div>
+              <div className="text-sm" style={{ color: 'var(--text-primary)' }}>{settings.home_status || 'Open to internships and collaborations'}</div>
             </div>
           </motion.div>
         </div>

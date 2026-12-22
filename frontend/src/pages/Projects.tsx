@@ -1,4 +1,6 @@
 import LoadError from '../components/LoadError';
+import SectionTitle from '../components/SectionTitle';
+import { stripMarkdown } from '../lib/stripMarkdown';
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiGithub, FiExternalLink, FiFilter, FiArrowRight, FiCode } from 'react-icons/fi';
@@ -32,22 +34,6 @@ const categoryLabels: Record<string, string> = {
   research: 'Research',
 };
 
-const stripMarkdown = (text: string): string => {
-  return text
-    .replace(/#{1,6}\s+/g, '')
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/\*(.*?)\*/g, '$1')
-    .replace(/`{3}[\s\S]*?`{3}/g, '')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/^[-*+]\s+/gm, '')
-    .replace(/^\d+\.\s+/gm, '')
-    .replace(/^>\s+/gm, '')
-    .replace(/---/g, '')
-    .replace(/\n{2,}/g, ' ')
-    .trim();
-};
-
 export default function Projects({ limit }: ProjectsProps) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [filter, setFilter] = useState('All');
@@ -75,23 +61,22 @@ export default function Projects({ limit }: ProjectsProps) {
   }
 
   return (
-    <section id="projects-section" aria-busy={loading} className="pt-24 pb-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <section id="projects-section" aria-busy={loading} className="pt-24 pb-20 px-5 sm:px-6">
+      <div className="section-container">
         {/* Heading */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="section-header mb-6">
-          <h2 className="section-heading mb-4">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
-          <div className="h-px w-24 rounded-full mb-4" style={{ background: 'linear-gradient(to right, var(--accent-secondary), var(--accent-primary))' }} />
+          <SectionTitle lead={limit ? 'Featured' : 'My'} accent="Projects" />
 
           {/* Filter tabs — rendered only when not limited */}
           {!limit && (
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
               {categories.map((cat) => (
                 <button
                   key={cat}
+                  type="button"
+                  aria-pressed={filter === cat}
                   onClick={() => setFilter(cat)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-11 px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
                   style={{
                     background: filter === cat ? 'rgba(232, 116, 29, 0.1)' : 'transparent',
                     color: filter === cat ? 'var(--accent-primary)' : 'var(--text-secondary)',
@@ -132,12 +117,13 @@ export default function Projects({ limit }: ProjectsProps) {
                       style={{ borderColor: 'rgba(232, 116, 29, 0.15)' }}
                     >
                       {/* Project Image Placeholder / Thumbnail */}
-                      <NavLink to={`/project/${project.id}`} className="block relative w-full h-36 sm:h-40 overflow-hidden bg-black/5" style={{ borderBottom: '1px solid var(--border)' }}>
+                      <NavLink to={`/project/${project.id}`} tabIndex={-1} aria-hidden="true" className="block relative w-full aspect-[16/9] overflow-hidden bg-black/5" style={{ borderBottom: '1px solid var(--border)' }}>
                         {coverImage ? (
                           <img 
                             src={getSafeUrl(coverImage)} 
-                            alt={project.title} 
-                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                            alt=""
+                            loading="lazy"
+                            className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                           />
                         ) : (
                           <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-stone-400"
@@ -170,7 +156,7 @@ export default function Projects({ limit }: ProjectsProps) {
                       </NavLink>
 
                       {/* Card Body */}
-                      <div className="p-4 flex-1 flex flex-col justify-between">
+                      <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
                           {/* Title */}
                           <NavLink to={`/project/${project.id}`}>
@@ -181,7 +167,7 @@ export default function Projects({ limit }: ProjectsProps) {
                           </NavLink>
 
                           {/* Description */}
-                          <p className="text-sm leading-relaxed mb-3 line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
+                          <p className="text-sm leading-relaxed mb-4 line-clamp-3" style={{ color: 'var(--text-secondary)' }}>
                             {stripMarkdown(project.description)}
                           </p>
 
@@ -197,10 +183,11 @@ export default function Projects({ limit }: ProjectsProps) {
                         </div>
 
                         {/* Action Buttons: View Live & GitHub */}
-                        <div className="flex items-center justify-between pt-4 border-t border-[var(--border)]">
+                        <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
                           <NavLink
                             to={`/project/${project.id}`}
-                            className="text-xs font-semibold mono inline-flex items-center gap-1.5 transition-all"
+                            aria-label={`View details of ${project.title}`}
+                            className="text-sm font-semibold inline-flex min-h-11 items-center gap-1.5"
                             style={{ color: 'var(--accent-primary)' }}
                           >
                             Details <FiArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
@@ -255,7 +242,7 @@ export default function Projects({ limit }: ProjectsProps) {
 
             {/* Prominent Centered "View All Projects" Button (rendered when limited to 2) */}
             {limit && projects.length > limit && (
-              <div className="text-center mt-6">
+              <div className="text-center mt-8">
                 <NavLink
                   to="/projects"
                   className="btn-gradient px-8 py-3.5 rounded-xl inline-flex items-center gap-2 text-sm font-semibold shadow-warm-md hover:scale-105 transition-all"
@@ -269,7 +256,7 @@ export default function Projects({ limit }: ProjectsProps) {
 
         {!loading && !error && displayedProjects.length === 0 && (
           <div className="text-left py-16 mono text-sm" style={{ color: 'var(--text-secondary)' }}>
-            No projects found in category "{filter}".
+            {projects.length ? 'No projects in this category yet.' : 'Projects will appear here when published.'}
           </div>
         )}
       </div>

@@ -5,6 +5,8 @@ let lenisInstance: Lenis | null = null;
 
 export function useLenis() {
   useEffect(() => {
+    // Without Lenis the helpers below fall back to native scrolling.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Apple-like easeOutExpo

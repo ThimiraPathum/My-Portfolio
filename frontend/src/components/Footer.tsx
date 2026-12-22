@@ -2,7 +2,7 @@ import { usePublishedBlogs } from '../hooks/usePublishedBlogs';
 import Brand from './Brand';
 import { useSettings } from '../context/useSettings';
 import { FiGithub, FiLinkedin, FiMail, FiCode } from 'react-icons/fi';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 const quickLinks = [
@@ -22,24 +22,16 @@ export default function Footer() {
     { icon: FiLinkedin, href: settings.social_linkedin, label: 'LinkedIn' },
     { icon: FiMail, href: settings.social_email ? 'mailto:' + settings.social_email : '', label: 'Email' },
   ].filter(social => social.href);
-  const navigate = useNavigate();
   const location = useLocation();
   const hasPosts = usePublishedBlogs();
 
-  const handleLink = (item: typeof quickLinks[0]) => {
-    if (item.route && (location.pathname !== '/' || !item.sectionId)) {
-      navigate(item.route);
-      return;
-    }
-
-    if (item.sectionId) {
-      navigate({ pathname: '/', hash: `#${item.sectionId}` });
-    }
-  };
+  const linkTo = (item: typeof quickLinks[0]) => location.pathname === '/' && item.sectionId
+    ? { pathname: '/', hash: `#${item.sectionId}` }
+    : item.route;
 
   return (
     <footer style={{ borderTop: '1px solid rgba(212, 175, 55, 0.15)', background: 'var(--bg-primary)' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-6">
+      <div className="site-container pt-12 pb-6">
 
         {/* Top — stacked on mobile, 3 cols on md+ */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 mb-10">
@@ -55,12 +47,12 @@ export default function Footer() {
                 <motion.a
                   key={label}
                   href={href}
-                  target="_blank"
+                  target={label === 'Email' ? undefined : '_blank'}
                   rel="noopener noreferrer"
                   aria-label={label}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  className="p-2 rounded-lg transition-colors duration-200 flex-shrink-0 cursor-pointer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors duration-200 flex-shrink-0"
                   style={{ border: '1px solid rgba(212, 175, 55, 0.2)', color: 'var(--text-secondary)' }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = 'var(--accent-primary)';
@@ -73,7 +65,7 @@ export default function Footer() {
                     e.currentTarget.style.background = 'transparent';
                   }}
                 >
-                  <Icon size={15} />
+                  <Icon size={18} />
                 </motion.a>
               ))}
             </div>
@@ -84,18 +76,10 @@ export default function Footer() {
             <div className="mono text-xs font-semibold tracking-widest mb-4" style={{ color: 'var(--accent-primary)' }}>
               NAVIGATION
             </div>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
               {quickLinks.filter(item => item.route !== '/blog' || hasPosts).map((item) => (
                 <li key={item.label}>
-                  <button
-                    onClick={() => handleLink(item)}
-                    className="text-xs bg-transparent border-0 cursor-pointer p-0 transition-colors duration-200"
-                    style={{ color: 'var(--text-secondary)' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-primary)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)'; }}
-                  >
-                    {item.label}
-                  </button>
+                  <Link to={linkTo(item)} className="footer-link">{item.label}</Link>
                 </li>
               ))}
             </ul>
@@ -115,15 +99,9 @@ export default function Footer() {
             <p className="text-xs leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
               Have an idea or opportunity? I'd love to hear from you.
             </p>
-            <a
-              href="mailto:kasthuriarachchipathum@gmail.com"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-opacity duration-200 cursor-pointer"
-              style={{ background: 'linear-gradient(135deg, #E8741D, #D4AF37)', color: '#FAF4EF' }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
-            >
-              Say Hello →
-            </a>
+            {settings.social_email
+              ? <a href={`mailto:${settings.social_email}`} className="btn-gradient inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</a>
+              : <Link to="/contact" className="btn-gradient inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</Link>}
           </div>
         </div>
 

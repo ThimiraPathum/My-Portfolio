@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import RouteTitle from './components/RouteTitle';
 import ProtectedRoute from './components/ProtectedRoute';
 import CodeBackground from './components/CodeBackground';
 import Home from './pages/Home';
@@ -20,6 +22,7 @@ import AdminLogin from './pages/admin/Login';
 import ForgotPassword from './pages/admin/ForgotPassword';
 import ResetPassword from './pages/admin/ResetPassword';
 import ProjectDetail from './pages/ProjectDetail';
+import NotFound from './pages/NotFound';
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
 import { useLenis } from './hooks/useLenis';
 import './index.css';
@@ -30,6 +33,7 @@ export default function App() {
   return (
     <AuthProvider>
       <SettingsProvider>
+        <MotionConfig reducedMotion="user">
         <BrowserRouter>
         <Toaster
           position="top-right"
@@ -46,6 +50,7 @@ export default function App() {
         />
 
         <ScrollToTop />
+        <RouteTitle />
         <Routes>
           {/* Admin routes (no main layout) */}
           <Route path="/admin/login" element={<AdminLogin />} />
@@ -77,6 +82,7 @@ export default function App() {
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/blog" element={<BlogList />} />
                   <Route path="/blog/:slug" element={<BlogPost />} />
+                  <Route path="*" element={<NotFound />} />
                 </Routes>
                 <Footer />
               </>
@@ -84,6 +90,7 @@ export default function App() {
           />
         </Routes>
         </BrowserRouter>
+        </MotionConfig>
       </SettingsProvider>
     </AuthProvider>
   );

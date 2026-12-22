@@ -1,11 +1,13 @@
 import LoadError from '../components/LoadError';
+import SectionTitle from '../components/SectionTitle';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   SiReact, SiTypescript, SiTailwindcss, SiPython, SiFastapi, 
   SiPostgresql, SiDocker, SiGithubactions, SiLinux, 
-  SiPhp, SiLaravel, SiMysql, SiSqlite, SiMongodb, SiRedis
+  SiPhp, SiLaravel, SiMysql, SiSqlite, SiMongodb, SiRedis,
+  SiVite, SiPytorch, SiScikitlearn, SiNumpy, SiPandas, SiTradingview
 } from 'react-icons/si';
 import { VscAzure } from 'react-icons/vsc';
 import { getDerivedSkills as fetchDerivedSkillsApi } from '../api';
@@ -19,11 +21,11 @@ const CATEGORY_MAP: Record<string, string> = {
   // Frontend
   'React': 'Frontend', 'TypeScript': 'Frontend', 'JavaScript': 'Frontend',
   'Tailwind CSS': 'Frontend', 'Vite': 'Frontend', 'HTML': 'Frontend',
-  'CSS': 'Frontend', 'Vue': 'Frontend', 'Next.js': 'Frontend',
+  'CSS': 'Frontend', 'Vue': 'Frontend', 'Next.js': 'Frontend', 'TradingView Lightweight Charts': 'Frontend',
   // Backend
   'Laravel': 'Backend', 'PHP': 'Backend', 'Python': 'Backend',
   'FastAPI': 'Backend', 'Node.js': 'Backend', 'Express': 'Backend',
-  'Java': 'Backend', 'Django': 'Backend', 'REST APIs': 'Backend', 'Laravel Sanctum': 'Backend',
+  'Java': 'Backend', 'Django': 'Backend', 'REST APIs': 'Backend', 'Laravel Sanctum': 'Backend', 'WebSockets': 'Backend',
   // DevOps
   'Docker': 'DevOps', 'GitHub Actions': 'DevOps', 'Azure': 'DevOps',
   'Nginx': 'DevOps', 'Linux': 'DevOps', 'Terraform': 'DevOps',
@@ -31,6 +33,7 @@ const CATEGORY_MAP: Record<string, string> = {
   // AI/ML
   'LangGraph': 'AI/ML', 'Ollama': 'AI/ML', 'OpenAI API': 'AI/ML',
   'Groq': 'AI/ML', 'TensorFlow': 'AI/ML', 'PyTorch': 'AI/ML', 'Scikit-learn': 'AI/ML', 'LangChain': 'AI/ML',
+  'Llama 3 70B': 'AI/ML', 'NumPy': 'AI/ML', 'Pandas': 'AI/ML', 'XGBoost': 'AI/ML',
   // Database
   'PostgreSQL': 'Database', 'MySQL': 'Database', 'SQLite': 'Database',
   'MongoDB': 'Database', 'Redis': 'Database',
@@ -43,9 +46,15 @@ const getSkillIcon = (name: string) => {
   if (n.includes('tailwind')) return <SiTailwindcss className="text-[#06B6D4]" />;
   if (n.includes('python')) return <SiPython className="text-[#3776AB]" />;
   if (n.includes('fastapi')) return <SiFastapi className="text-[#009688]" />;
-  if (n.includes('langgraph') || n.includes('ollama') || n.includes('openai') || n.includes('groq')) {
+  if (n.includes('langgraph') || n.includes('ollama') || n.includes('openai') || n.includes('groq') || n.includes('llama')) {
     return <span className="text-xs font-bold text-violet-700">AI</span>;
   }
+  if (n === 'vite') return <SiVite className="text-[#646CFF]" />;
+  if (n.includes('pytorch')) return <SiPytorch className="text-[#EE4C2C]" />;
+  if (n.includes('scikit')) return <SiScikitlearn className="text-[#F7931E]" />;
+  if (n.includes('numpy')) return <SiNumpy className="text-[#013243]" />;
+  if (n.includes('pandas')) return <SiPandas className="text-[#150458]" />;
+  if (n.includes('tradingview')) return <SiTradingview className="text-[#131722]" />;
   if (n.includes('postgres')) return <SiPostgresql className="text-[#4169E1]" />;
   if (n.includes('mysql')) return <SiMysql className="text-[#4479A1]" />;
   if (n.includes('sqlite')) return <SiSqlite className="text-[#003B57]" />;
@@ -99,16 +108,13 @@ export default function Skills() {
   });
 
   return (
-    <section id="skills-section" aria-busy={loading} className="pt-24 pb-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <section id="skills-section" aria-busy={loading} className="pt-24 pb-20 px-5 sm:px-6">
+      <div className="section-container">
         {/* Section Heading — Strictly Left-Aligned matching rest of portfolio */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-7">
-          <h2 className="section-heading mb-4">
-            Technical <span className="gradient-text">Skills</span>
-          </h2>
-          <div className="h-px w-24 rounded-full mb-6" style={{ background: 'linear-gradient(to right, var(--accent-secondary), var(--accent-primary))' }} />
+          <SectionTitle lead="Technical" accent="Skills" />
 
-          <p className="max-w-2xl text-sm sm:text-base leading-relaxed mb-6" style={{ color: 'var(--text-secondary)' }}>
+          <p className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed mb-6" style={{ color: 'var(--text-secondary)' }}>
             The tools behind my work. Explore a category or see them in action.
           </p>
 

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /reset-password
+
+Sitemap: https://thimiradev.me/sitemap.xml

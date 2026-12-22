@@ -1,4 +1,5 @@
 import LoadError from '../components/LoadError';
+import SectionTitle from '../components/SectionTitle';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
@@ -46,19 +47,16 @@ export default function BlogList() {
   const visibleBlogs = blogs.slice(0, visibleCount);
 
   return (
-    <main className="pt-24 pb-20 px-4 sm:px-6 min-h-screen grid-bg">
+    <main className="relative pt-24 pb-20 px-5 sm:px-6 min-h-screen grid-bg">
       <div className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(232, 116, 29, 0.04)' }} />
 
-      <div className="max-w-7xl mx-auto relative z-10">
+      <div className="section-container relative z-10">
         {/* Page Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
-          <h1 className="section-heading mb-4">
-            All <span className="gradient-text">Articles</span>
-          </h1>
-          <div className="h-px w-24 rounded-full mb-3" style={{ background: 'linear-gradient(to right, var(--accent-secondary), var(--accent-primary))' }} />
+          <SectionTitle lead="All" accent="Articles" />
           {!loading && blogs.length > 0 && (
-            <p className="mono text-xs" style={{ color: 'var(--text-secondary)' }}>
-              Showing {Math.min(visibleCount, blogs.length)} of {blogs.length} articles published
+            <p className="mt-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
+              Showing {Math.min(visibleCount, blogs.length)} of {blogs.length} articles
             </p>
           )}
         </motion.div>
@@ -107,7 +105,8 @@ export default function BlogList() {
                             <div className="w-full aspect-[16/9] overflow-hidden" style={{ borderBottom: '1px solid var(--border)' }}>
                               <img
                                 src={getSafeUrl(blog.cover_image)}
-                                alt={blog.title}
+                                alt=""
+                                loading="lazy"
                                 className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                               />
                             </div>
@@ -116,8 +115,8 @@ export default function BlogList() {
                           {/* Card Content Area below Image */}
                           <div className="p-6 flex flex-col justify-between flex-1">
                             <div>
-                              <div className="mono text-xs mb-2.5 flex items-center gap-2" style={{ color: 'var(--accent-secondary)' }}>
-                                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                              <div className="text-xs mb-2.5 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
+                                <span className="w-1.5 h-1.5 rounded-full bg-orange-600" />
                                 {displayDate ? new Date(displayDate).toLocaleDateString('en-US', {
                                   month: 'long', day: 'numeric', year: 'numeric'
                                 }) : 'Recently Published'}
@@ -147,7 +146,7 @@ export default function BlogList() {
               <div className="text-center pt-4">
                 <button
                   onClick={() => setVisibleCount((prev) => prev + 6)}
-                  className="px-6 py-3 rounded-xl text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all border group cursor-pointer"
+                  className="px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-all border group cursor-pointer"
                   style={{
                     borderColor: 'rgba(232, 116, 29, 0.35)',
                     color: 'var(--accent-primary)',

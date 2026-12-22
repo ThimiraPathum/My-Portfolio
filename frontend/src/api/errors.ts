@@ -7,7 +7,8 @@ export function errorMessage(error: unknown, fallback = 'Something went wrong. P
       const validation = Object.values(data.errors ?? {}).flat().find(value => typeof value === 'string');
       if (typeof validation === 'string') return validation;
       for (const key of ['email', 'password', 'message', 'error']) {
-        if (typeof data[key] === 'string') return data[key];
+        // Laravel's generic 500 text tells a visitor nothing useful.
+        if (typeof data[key] === 'string' && data[key] !== 'Server Error') return data[key];
       }
     }
   }

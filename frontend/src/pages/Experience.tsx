@@ -1,7 +1,10 @@
 import LoadError from '../components/LoadError';
+import SectionTitle from '../components/SectionTitle';
+import Lightbox from '../components/Lightbox';
+import { stripMarkdown } from '../lib/stripMarkdown';
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiMapPin, FiCalendar, FiMessageSquare, FiX, FiExternalLink } from 'react-icons/fi';
+import { motion } from 'framer-motion';
+import { FiMapPin, FiCalendar, FiFileText } from 'react-icons/fi';
 import { getExperiences, getSafeUrl } from '../api';
 import MarkdownRenderer from "../components/MarkdownRenderer";
 
@@ -44,22 +47,6 @@ function formatDate(dateStr: string | null | undefined) {
   }
 }
 
-const stripMarkdown = (text: string): string => {
-  return text
-    .replace(/#{1,6}\s+/g, '')
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/\*(.*?)\*/g, '$1')
-    .replace(/`{3}[\s\S]*?`{3}/g, '')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/^[-*+]\s+/gm, '')
-    .replace(/^\d+\.\s+/gm, '')
-    .replace(/^>\s+/gm, '')
-    .replace(/---/g, '')
-    .replace(/\n{2,}/g, ' ')
-    .trim();
-};
-
 export default function Experience() {
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,15 +68,12 @@ export default function Experience() {
   }, [attempt]);
 
   return (
-    <section id="experience-section" aria-busy={loading} className="pt-24 pb-20 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <section id="experience-section" aria-busy={loading} className="pt-24 pb-20 px-5 sm:px-6">
+      <div className="section-container">
         {/* Section Heading */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="section-header mb-6">
-          <h2 className="section-heading mb-4">
-            Education &amp; <span className="gradient-text">Qualifications</span>
-          </h2>
-          <div className="h-px w-24 rounded-full mb-3" style={{ background: 'linear-gradient(to right, var(--accent-secondary), var(--accent-primary))' }} />
-          <p className="max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          <SectionTitle lead="Education &amp;" accent="Qualifications" />
+          <p className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Academic degrees, certifications, and technical accomplishments tracked across my engineering journey.
           </p>
         </motion.div>
@@ -114,14 +98,14 @@ export default function Experience() {
               {experiences.map((exp, i) => (
                 <motion.div
                   key={exp.id}
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-30px' }}
-                  transition={{ delay: i * 0.12, duration: 0.5 }}
+                  transition={{ delay: Math.min(i, 3) * 0.08, duration: 0.4 }}
                   className="relative"
                 >
                   {/* Timeline Node Point (Glowing Dot) */}
-                  <div className="absolute -left-[40px] sm:-left-[42px] top-6 w-3.5 h-3.5 rounded-full transition-transform hover:scale-125"
+                  <div className="absolute -left-[38.5px] sm:-left-[46.5px] top-6 w-3.5 h-3.5 rounded-full transition-transform hover:scale-125"
                     style={{
                       background: 'linear-gradient(135deg, var(--accent-secondary), var(--accent-primary))',
                       border: '2.5px solid var(--bg-primary)',
@@ -187,10 +171,11 @@ export default function Experience() {
                             {exp.description.length > 150 && (
                               <button 
                                 onClick={() => setExpandedId(expandedId === exp.id ? null : exp.id)}
-                                className="text-[10px] mono mt-1.5 transition-colors uppercase tracking-widest font-semibold cursor-pointer"
+                                aria-expanded={expandedId === exp.id}
+                                className="inline-flex min-h-11 items-center text-sm font-semibold cursor-pointer"
                                 style={{ color: 'var(--accent-primary)' }}
                               >
-                                {expandedId === exp.id ? '— Show Less' : '+ View More'}
+                                {expandedId === exp.id ? 'Show less' : 'Read more'}
                               </button>
                             )}
                           </div>
@@ -249,28 +234,31 @@ export default function Experience() {
                                     borderColor: 'rgba(232, 116, 29, 0.25)',
                                   }}
                                 >
-                                  <FiMessageSquare size={24} className="group-hover:scale-110 transition-transform" /> 
+                                  <FiFileText size={24} className="group-hover:scale-110 transition-transform" />
                                   <span>View Certification PDF</span>
                                 </button>
                               ) : (
-                                <div 
-                                  className="relative group w-full max-w-[280px] mx-auto cursor-pointer overflow-hidden rounded-xl border transition-all"
+                                <button
+                                  type="button"
+                                  aria-label={`Enlarge certificate: ${exp.role || exp.company}`}
+                                  className="relative group w-full max-w-[280px] mx-auto bg-white cursor-pointer overflow-hidden rounded-xl border transition-all"
                                   style={{ borderColor: 'var(--border)' }}
                                   onClick={() => setSelectedCert({ url: fullUrl, title: exp.role || exp.company, isPdf: false })}
                                 >
                                   <img 
                                     src={fullUrl} 
                                     className="w-full h-36 sm:h-40 object-contain group-hover:scale-[1.03] transition-transform duration-500 rounded-xl"
-                                    alt={exp.role || "Certification"}
+                                    alt=""
+                                    loading="lazy"
                                   />
                                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                                     style={{ background: 'rgba(26, 20, 16, 0.5)', backdropFilter: 'blur(2px)' }}>
                                     <span className="px-3.5 py-1.5 rounded-full text-[10px] mono uppercase font-bold tracking-wider"
                                       style={{ background: 'rgba(250, 244, 239, 0.2)', color: '#FAF4EF', border: '1px solid rgba(250, 244, 239, 0.3)' }}>
-                                      Expand Image
+                                      View certificate
                                     </span>
                                   </div>
-                                </div>
+                                </button>
                               );
                             })()}
                           </div>
@@ -286,77 +274,13 @@ export default function Experience() {
         )}
       </div>
 
-      {/* Certificate Lightbox Modal */}
-      <AnimatePresence>
-        {selectedCert && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
-            style={{ background: 'rgba(26, 20, 16, 0.85)', backdropFilter: 'blur(4px)' }}
-            onClick={() => setSelectedCert(null)}
-          >
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-5xl max-h-full glass overflow-hidden flex flex-col"
-              style={{ boxShadow: 'var(--shadow-lg)' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--border)', background: 'rgba(232, 116, 29, 0.03)' }}>
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full" style={{ background: 'var(--accent-secondary)', boxShadow: '0 0 8px rgba(212, 175, 55, 0.5)' }} />
-                  <h2 className="font-semibold text-sm sm:text-base" style={{ color: 'var(--text-primary)' }}>{selectedCert.title}</h2>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button 
-                    onClick={() => window.open(selectedCert.url, '_blank')}
-                    className="p-2 transition-colors cursor-pointer"
-                    style={{ color: 'var(--text-secondary)' }}
-                    title="Open in new tab"
-                  >
-                    <FiExternalLink size={20} />
-                  </button>
-                  <button 
-                    onClick={() => setSelectedCert(null)}
-                    className="p-2 transition-colors cursor-pointer"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    <FiX size={24} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Modal Content */}
-              <div className="flex-1 overflow-auto p-4 flex items-center justify-center" style={{ background: 'rgba(230, 215, 195, 0.3)' }}>
-                {selectedCert.isPdf ? (
-                  <iframe 
-                    src={`${selectedCert.url}#toolbar=0`} 
-                    className="w-full aspect-[1/1.41] max-h-[70vh] rounded-lg"
-                    style={{ border: '1px solid var(--border)', boxShadow: 'var(--shadow-lg)' }}
-                    title="Certificate PDF"
-                  />
-                ) : (
-                  <img 
-                    src={selectedCert.url} 
-                    className="max-w-full max-h-[75vh] object-contain rounded-lg" 
-                    style={{ boxShadow: 'var(--shadow-lg)' }}
-                    alt="Certificate Detail"
-                  />
-                )}
-              </div>
-
-              {/* Modal Footer */}
-              <div className="p-4 text-center" style={{ background: 'rgba(232, 116, 29, 0.03)', borderTop: '1px solid var(--border)' }}>
-                <p className="text-[10px] mono uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)' }}>Verified Certification & Professional Credential</p>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {selectedCert && (
+        <Lightbox title={selectedCert.title} href={selectedCert.url} onClose={() => setSelectedCert(null)}>
+          {selectedCert.isPdf
+            ? <iframe src={`${selectedCert.url}#toolbar=0`} title={`Certificate: ${selectedCert.title}`} className="h-[70vh] w-full rounded-lg bg-white" />
+            : <img src={selectedCert.url} alt={`Certificate: ${selectedCert.title}`} className="max-h-[75vh] max-w-full rounded-lg object-contain" />}
+        </Lightbox>
+      )}
     </section>
   );
 }

@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
 import { FiServer, FiCpu, FiGitMerge, FiLayers, FiArrowRight } from 'react-icons/fi';
 import { useSettings } from '../context/useSettings';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
+import SectionTitle from '../components/SectionTitle';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 
 const expertise = [
@@ -33,8 +34,7 @@ const itemVariants = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 
 export default function About() {
   const { settings } = useSettings();
 
-
-  const email = settings.social_email ?? 'kasthuriarachchipathum@gmail.com';
+  const email = settings.social_email;
 
   const bio = settings.about_bio ??
     `I am Thimira Pathum, an Information and Communication Technology undergraduate at the University of Colombo whose career is defined by optimizing complex systems.
@@ -46,8 +46,8 @@ I thrive at the intersection of infrastructure and development — combining my 
 I am passionate about building resilient systems that bridge the gap between clean code and reliable production environments.`;
 
   return (
-    <section id="about-section" className="pt-20 pb-16 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <section id="about-section" className="pt-24 pb-16 px-5 sm:px-6">
+      <div className="section-container">
 
         {/* Section header */}
         <motion.div
@@ -57,10 +57,7 @@ I am passionate about building resilient systems that bridge the gap between cle
           transition={{ duration: 0.5 }}
           className="section-header mb-8"
         >
-          <h1 className="section-heading mb-4">
-            About <span className="gradient-text">Me</span>
-          </h1>
-          <div className="h-px w-24 rounded-full" style={{ background: 'linear-gradient(to right, var(--accent-secondary), var(--accent-primary))' }} />
+          <SectionTitle lead="About" accent="Me" />
         </motion.div>
 
         {/* Main content — 2 column */}
@@ -80,18 +77,12 @@ I am passionate about building resilient systems that bridge the gap between cle
 
             {/* CTAs */}
             <div className="flex flex-wrap gap-3">
-              <a
-                href={`mailto:${email}`}
-                className="btn-gradient px-5 py-2.5 rounded-lg text-sm inline-flex items-center gap-2"
-              >
-                Get In Touch <FiArrowRight size={14} />
-              </a>
+              {email
+                ? <a href={`mailto:${email}`} className="btn-gradient inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></a>
+                : <Link to="/contact" className="btn-gradient inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></Link>}
               <NavLink
                 to="/projects"
-                className="px-5 py-2.5 rounded-lg text-sm inline-flex items-center gap-2 transition-all"
-                style={{ border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(232, 116, 29, 0.06)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = '#FFFFFF'; }}
+                className="btn-outline"
               >
                 View Projects
               </NavLink>
