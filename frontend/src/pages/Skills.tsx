@@ -112,7 +112,7 @@ export default function Skills() {
       <div className="section-container">
         {/* Section Heading — Strictly Left-Aligned matching rest of portfolio */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-7">
-          <SectionTitle lead="Technical" accent="Skills" />
+          <SectionTitle title="Technical Skills" />
 
           <p className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed mb-6" style={{ color: 'var(--text-secondary)' }}>
             The tools behind my work. Explore a category or see them in action.
@@ -129,10 +129,10 @@ export default function Skills() {
                   key={tabLabel}
                   aria-pressed={isActive}
                   onClick={() => setActiveTab(tabLabel)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 ${isActive ? 'border-stone-800 bg-stone-800 text-white' : 'border-stone-200 bg-white/70 text-stone-600 hover:border-orange-300 hover:text-stone-900'}`}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${isActive ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white' : 'border-slate-200 bg-white/70 text-slate-600 hover:border-slate-400 hover:text-slate-900'}`}
                 >
                   {tabLabel}
-                  {!loading && !error && <span className={`text-xs ${isActive ? 'text-stone-300' : 'text-stone-500'}`}>{count}</span>}
+                  {!loading && !error && <span className={`text-xs ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>{count}</span>}
                 </button>
               );
             })}
@@ -142,7 +142,7 @@ export default function Skills() {
         {error ? <LoadError subject="skills" onRetry={retry} /> : loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" role="status" aria-label="Loading skills">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-64 animate-pulse rounded-2xl bg-white/70 border border-stone-200" />
+              <div key={i} className="h-64 animate-pulse rounded-2xl bg-white/70 border border-slate-200" />
             ))}
           </div>
         ) : (
@@ -152,24 +152,24 @@ export default function Skills() {
               if (!items.length) return null;
               return (
                 <motion.div key={category} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}
-                  className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
-                  <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-4">
-                    <h3 className="text-base font-semibold text-stone-900">{category}</h3>
-                    <span className="text-xs text-stone-500">{items.length} {items.length === 1 ? 'skill' : 'skills'}</span>
+                  className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                  <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                    <h3 className="text-base font-semibold text-slate-900">{category}</h3>
+                    <span className="text-xs text-slate-500">{items.length} {items.length === 1 ? 'skill' : 'skills'}</span>
                   </div>
-                  <ul className={activeTab === 'All' ? 'divide-y divide-stone-100' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3'}>
+                  <ul className={activeTab === 'All' ? 'divide-y divide-slate-100' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3'}>
                     {items.map(skill => (
-                      <li key={skill.name} className="flex items-start gap-3 px-5 py-4 transition-colors hover:bg-orange-50/40 min-w-0">
-                        <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-50 text-2xl">
-                          {getSkillIcon(skill.name) || <span className="text-xs font-semibold text-stone-600">{skill.name.slice(0, 2).toUpperCase()}</span>}
+                      <li key={skill.name} className="flex items-start gap-3 px-5 py-4 transition-colors hover:bg-slate-50 min-w-0">
+                        <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-2xl">
+                          {getSkillIcon(skill.name) || <span className="text-xs font-semibold text-slate-600">{skill.name.slice(0, 2).toUpperCase()}</span>}
                         </div>
                         <div className="min-w-0 pt-0.5">
-                          <h4 className="text-sm font-semibold text-stone-900 break-words">{skill.name}</h4>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-stone-500">
+                          <h4 className="text-sm font-semibold text-slate-900 break-words">{skill.name}</h4>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-slate-500">
                             {skill.used_in.map((project, index) => (
                               <span key={project.id} className="min-w-0 max-w-full">
-                                {index > 0 && <span aria-hidden="true" className="mr-2 text-stone-300">/</span>}
-                                <Link to={`/project/${project.id}`} className="rounded-sm break-words underline decoration-stone-300 underline-offset-4 hover:text-orange-700 hover:decoration-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700">{project.title}</Link>
+                                {index > 0 && <span aria-hidden="true" className="mr-2 text-slate-300">/</span>}
+                                <Link to={`/project/${project.id}`} className="rounded-sm break-words underline decoration-slate-300 underline-offset-4 hover:text-[var(--accent-primary)] hover:decoration-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">{project.title}</Link>
                               </span>
                             ))}
                             {skill.used_in.length === 0 && <span>No linked projects yet</span>}

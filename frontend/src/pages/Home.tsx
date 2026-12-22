@@ -37,7 +37,7 @@ export default function Home() {
               {settings.home_status || 'Open to internships · AI/ML & Software Engineering'}
             </div>
             <p className="hero-eyebrow mb-3 text-xs font-semibold uppercase tracking-[0.12em]">Hello, I'm</p>
-            <h1 className="mb-6 text-[2.625rem] font-bold leading-[1.05] tracking-tight text-stone-900 sm:text-[3.5rem] lg:text-[4rem] break-words"
+            <h1 className="mb-6 text-[2.625rem] font-bold leading-[1.05] tracking-tight text-slate-900 sm:text-[3.5rem] lg:text-[4rem] break-words"
               style={{ fontFamily: "var(--font-body)" }}>
               {firstName}{rest.length > 0 && <><br /><span className="hero-accent">{rest.join(' ')}</span></>}
             </h1>
@@ -45,7 +45,7 @@ export default function Home() {
               <MarkdownRenderer content={description} />
             </div>
             <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row md:justify-start">
-              <Link to="/#projects-section" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700">
+              <Link to="/#projects-section" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-strong)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]">
                 Explore Projects <FiArrowRight size={16} />
               </Link>
               <ResumeLink />
@@ -53,7 +53,7 @@ export default function Home() {
             {(isLoading || socials.length > 0) && <div className="mt-6 flex min-h-11 flex-wrap items-center justify-center gap-x-6 gap-y-1 md:justify-start">
               {socials.map(({ label, icon: Icon, href }) => (
                 <a key={label} href={href} target={label === 'Email' ? undefined : '_blank'} rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-sm hero-social text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700">
+                  className="inline-flex min-h-11 items-center gap-2 rounded-sm hero-social text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]">
                   <Icon size={21} aria-hidden="true" />{label}
                 </a>
               ))}

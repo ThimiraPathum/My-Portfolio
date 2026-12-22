@@ -12,7 +12,7 @@ export default function NotFound() {
         The link may be old or mistyped. My projects are a good place to pick things up again.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Link to="/projects" className="btn-gradient inline-flex min-h-11 items-center gap-2 rounded-xl px-6 text-sm">View projects <FiArrowRight size={16} /></Link>
+        <Link to="/projects" className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-6 text-sm">View projects <FiArrowRight size={16} /></Link>
         <Link to="/" className="btn-outline">Go home</Link>
       </div>
     </main>

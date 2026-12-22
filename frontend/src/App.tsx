@@ -9,7 +9,6 @@ import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import RouteTitle from './components/RouteTitle';
 import ProtectedRoute from './components/ProtectedRoute';
-import CodeBackground from './components/CodeBackground';
 import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/Projects';
@@ -39,12 +38,12 @@ export default function App() {
           position="top-right"
           toastOptions={{
             style: {
-              background: '#FAF4EF',
-              color: '#1A1410',
-              border: '1px solid rgba(212, 175, 55, 0.2)',
+              background: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border)',
               fontFamily: 'Manrope, sans-serif',
               fontSize: '14px',
-              boxShadow: '0 4px 12px rgba(212, 175, 55, 0.1)',
+              boxShadow: 'var(--shadow-md)',
             },
           }}
         />
@@ -71,7 +70,6 @@ export default function App() {
             element={
               <>
                 <Navbar />
-                <CodeBackground />
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/about" element={<About />} />

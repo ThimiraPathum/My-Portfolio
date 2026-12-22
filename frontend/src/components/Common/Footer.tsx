@@ -15,7 +15,7 @@ export default function Footer() {
       className="w-full py-16 px-6 border-t select-none transition-colors"
       style={{
         backgroundColor: '#E6D7C3',
-        borderColor: 'rgba(212, 175, 55, 0.2)',
+        borderColor: 'var(--border)',
       }}
     >
       <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
@@ -40,7 +40,7 @@ export default function Footer() {
             style={{
               borderColor: 'var(--accent-primary)',
               color: 'var(--accent-primary)',
-              background: 'rgba(232, 116, 29, 0.05)',
+              background: 'var(--tint)',
             }}
           >
             End of journey. Start another? &uarr;

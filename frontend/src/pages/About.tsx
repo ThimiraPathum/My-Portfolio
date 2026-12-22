@@ -57,7 +57,7 @@ I am passionate about building resilient systems that bridge the gap between cle
           transition={{ duration: 0.5 }}
           className="section-header mb-8"
         >
-          <SectionTitle lead="About" accent="Me" />
+          <SectionTitle title="About Me" />
         </motion.div>
 
         {/* Main content — 2 column */}
@@ -78,8 +78,8 @@ I am passionate about building resilient systems that bridge the gap between cle
             {/* CTAs */}
             <div className="flex flex-wrap gap-3">
               {email
-                ? <a href={`mailto:${email}`} className="btn-gradient inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></a>
-                : <Link to="/contact" className="btn-gradient inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></Link>}
+                ? <a href={`mailto:${email}`} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></a>
+                : <Link to="/contact" className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></Link>}
               <NavLink
                 to="/projects"
                 className="btn-outline"
@@ -103,20 +103,20 @@ I am passionate about building resilient systems that bridge the gap between cle
                 className="p-4 rounded-2xl flex flex-col gap-2 transition-all duration-300"
                 style={{
                   background: '#FFFFFF',
-                  border: '1px solid rgba(212, 175, 55, 0.14)',
+                  border: '1px solid var(--border)',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(232, 116, 29, 0.04)';
-                  e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.32)';
+                  e.currentTarget.style.background = 'var(--tint)';
+                  e.currentTarget.style.borderColor = 'var(--border-hover)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.background = '#FFFFFF';
-                  e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.14)';
+                  e.currentTarget.style.borderColor = 'var(--border)';
                 }}
               >
                 <div
                   className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: 'rgba(232, 116, 29, 0.08)' }}
+                  style={{ background: 'var(--tint-strong)' }}
                 >
                   <item.icon size={15} style={{ color: 'var(--accent-primary)' }} />
                 </div>

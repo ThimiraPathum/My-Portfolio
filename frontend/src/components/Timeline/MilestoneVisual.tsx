@@ -15,7 +15,7 @@ export default function MilestoneVisual({ image, video, title }: MilestoneVisual
       <div 
         className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle, rgba(232, 116, 29, 0.15) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--tint-strong) 0%, transparent 70%)',
           margin: '-10px'
         }}
       />
@@ -23,7 +23,7 @@ export default function MilestoneVisual({ image, video, title }: MilestoneVisual
       <div 
         className="w-full overflow-hidden rounded-2xl border transition-all duration-500 group-hover:scale-[1.01]"
         style={{
-          borderColor: 'rgba(232, 116, 29, 0.15)',
+          borderColor: 'var(--border)',
           boxShadow: '0 8px 30px rgba(26, 20, 16, 0.08)'
         }}
       >

@@ -53,10 +53,10 @@ export default function RecentBlogs() {
           transition={{ duration: 0.5 }}
           className="mb-8"
         >
-          <SectionTitle lead="Recent" accent="Thoughts" />
+          <SectionTitle title="Recent Thoughts" />
         </motion.div>
 
-        {!loading && !error && blogs.length === 0 && <p className="py-8 text-sm text-stone-600">Articles will appear here when published.</p>}
+        {!loading && !error && blogs.length === 0 && <p className="py-8 text-sm text-slate-600">Articles will appear here when published.</p>}
 
         {error ? <LoadError subject="articles" onRetry={retry} /> : loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -93,10 +93,10 @@ export default function RecentBlogs() {
                       </div>
                     ) : (
                       <NavLink to={`/blog/${blog.slug}`} className="flex-1 flex flex-col group">
-                        <div className="glass glass-hover flex flex-col justify-between flex-1 overflow-hidden relative rounded-2xl border transition-all duration-300" style={{ borderColor: 'rgba(232, 116, 29, 0.15)' }}>
+                        <div className="glass glass-hover flex flex-col justify-between flex-1 overflow-hidden relative rounded-2xl border transition-all duration-300" style={{ borderColor: 'var(--border)' }}>
                           {/* Full-width Image at Top — flush with card outer border */}
                           {blog.cover_image && (
-                            <div className="w-full aspect-[16/9] overflow-hidden" style={{ borderBottom: '1px solid var(--border)' }}>
+                            <div className="w-full aspect-[16/9] overflow-hidden bg-[var(--tint-strong)]" style={{ borderBottom: '1px solid var(--border)' }}>
                               <img
                                 src={getSafeUrl(blog.cover_image)}
                                 alt=""
@@ -110,7 +110,7 @@ export default function RecentBlogs() {
                           <div className="p-6 flex flex-col justify-between flex-1">
                             <div>
                               <div className="text-xs mb-2.5 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-600" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)]" />
                                 {displayDate ? new Date(displayDate).toLocaleDateString('en-US', {
                                   month: 'short', day: 'numeric', year: 'numeric'
                                 }) : 'Recently Published'}
@@ -139,7 +139,7 @@ export default function RecentBlogs() {
             <div className="text-center">
               <NavLink 
                 to="/blog" 
-                className="btn-gradient px-8 py-3.5 rounded-xl inline-flex items-center gap-2 text-sm font-semibold shadow-warm-md hover:scale-105 transition-all"
+                className="btn-primary px-8 py-3.5 rounded-xl inline-flex items-center gap-2 text-sm font-semibold shadow-md hover:scale-105 transition-all"
               >
                 View All Articles <FiArrowRight size={16} />
               </NavLink>

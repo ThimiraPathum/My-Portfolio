@@ -82,7 +82,7 @@ export default function TimelinePage() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="fixed bottom-6 right-6 p-3 rounded-full border border-[var(--border)] bg-white/80 hover:bg-white text-[var(--accent-primary)] shadow-warm-sm z-30 transition-all cursor-pointer hover:scale-105"
+            className="fixed bottom-6 right-6 p-3 rounded-full border border-[var(--border)] bg-white/80 hover:bg-white text-[var(--accent-primary)] shadow-sm z-30 transition-all cursor-pointer hover:scale-105"
           >
             &uarr;
           </motion.button>

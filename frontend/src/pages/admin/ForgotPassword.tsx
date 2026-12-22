@@ -31,8 +31,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 sm:px-6 grid-bg" style={{ background: 'var(--bg-primary)' }}>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(212, 175, 55, 0.05)' }} />
+    <main className="min-h-screen flex items-center justify-center px-4 sm:px-6" style={{ background: 'var(--bg-primary)' }}>
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -42,7 +41,7 @@ export default function ForgotPassword() {
       >
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4"
-            style={{ background: 'rgba(232, 116, 29, 0.08)', border: '1px solid rgba(232, 116, 29, 0.2)' }}>
+            style={{ background: 'var(--tint-strong)', border: '1px solid var(--border)' }}>
             <FiShield style={{ color: 'var(--accent-secondary)' }} size={24} />
           </div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>Reset Password</h1>
@@ -60,7 +59,7 @@ export default function ForgotPassword() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid rgba(232, 116, 29, 0.2)', color: 'var(--text-primary)' }}
+                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
                   placeholder="admin@portfolio.com"
                   autoFocus
                 />
@@ -70,7 +69,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-gradient w-full py-3.5 rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="btn-primary w-full py-3.5 rounded-lg text-sm font-semibold disabled:opacity-50"
             >
               {loading ? 'Sending link...' : 'Send Reset Link'}
             </button>

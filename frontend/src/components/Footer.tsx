@@ -30,7 +30,7 @@ export default function Footer() {
     : item.route;
 
   return (
-    <footer style={{ borderTop: '1px solid rgba(212, 175, 55, 0.15)', background: 'var(--bg-primary)' }}>
+    <footer className="site-footer">
       <div className="site-container pt-12 pb-6">
 
         {/* Top — stacked on mobile, 3 cols on md+ */}
@@ -53,15 +53,15 @@ export default function Footer() {
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                   className="inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors duration-200 flex-shrink-0"
-                  style={{ border: '1px solid rgba(212, 175, 55, 0.2)', color: 'var(--text-secondary)' }}
+                  style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = 'var(--accent-primary)';
-                    e.currentTarget.style.borderColor = 'rgba(232, 116, 29, 0.4)';
-                    e.currentTarget.style.background = 'rgba(232, 116, 29, 0.06)';
+                    e.currentTarget.style.borderColor = 'var(--border-hover)';
+                    e.currentTarget.style.background = 'var(--tint)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.color = 'var(--text-secondary)';
-                    e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.2)';
+                    e.currentTarget.style.borderColor = 'var(--border)';
                     e.currentTarget.style.background = 'transparent';
                   }}
                 >
@@ -91,7 +91,7 @@ export default function Footer() {
               LET'S CONNECT
             </div>
             <div className="flex items-center gap-2 mb-3">
-              <span className="w-2 h-2 rounded-full animate-pulse flex-shrink-0" style={{ background: '#6BA576' }} />
+              <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: 'var(--success)' }} />
               <span className="mono text-xs" style={{ color: 'var(--text-secondary)' }}>
                 Open for internships & projects
               </span>
@@ -100,15 +100,15 @@ export default function Footer() {
               Have an idea or opportunity? I'd love to hear from you.
             </p>
             {settings.social_email
-              ? <a href={`mailto:${settings.social_email}`} className="btn-gradient inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</a>
-              : <Link to="/contact" className="btn-gradient inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</Link>}
+              ? <a href={`mailto:${settings.social_email}`} className="btn-primary inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</a>
+              : <Link to="/contact" className="btn-primary inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</Link>}
           </div>
         </div>
 
         {/* Divider */}
         <div
-          className="h-px w-full rounded-full mb-5"
-          style={{ background: 'linear-gradient(to right, transparent, rgba(212,175,55,0.3), transparent)' }}
+          className="h-px w-full mb-5"
+          style={{ background: 'var(--border)' }}
         />
 
         {/* Bottom bar — stacked center on mobile */}

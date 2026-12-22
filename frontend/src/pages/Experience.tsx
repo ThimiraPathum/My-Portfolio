@@ -72,13 +72,13 @@ export default function Experience() {
       <div className="section-container">
         {/* Section Heading */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="section-header mb-6">
-          <SectionTitle lead="Education &amp;" accent="Qualifications" />
+          <SectionTitle title="Education &amp; Qualifications" />
           <p className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Academic degrees, certifications, and technical accomplishments tracked across my engineering journey.
           </p>
         </motion.div>
 
-        {!loading && !error && experiences.length === 0 && <p className="py-8 text-sm text-stone-600">Qualifications will appear here when published.</p>}
+        {!loading && !error && experiences.length === 0 && <p className="py-8 text-sm text-slate-600">Qualifications will appear here when published.</p>}
 
         {error ? <LoadError subject="qualifications" onRetry={retry} /> : loading ? (
           <div className="space-y-6">
@@ -90,7 +90,7 @@ export default function Experience() {
           <div className="relative">
             {/* Minimalist Vertical Timeline Connecting Line */}
             <div className="absolute left-6 top-4 bottom-4 w-px"
-              style={{ background: 'linear-gradient(180deg, var(--accent-secondary), var(--accent-primary), transparent)' }}
+              style={{ background: 'var(--border-hover)' }}
             />
 
             {/* Timeline Item Nodes */}
@@ -104,12 +104,11 @@ export default function Experience() {
                   transition={{ delay: Math.min(i, 3) * 0.08, duration: 0.4 }}
                   className="relative"
                 >
-                  {/* Timeline Node Point (Glowing Dot) */}
+                  {/* Timeline Node Point */}
                   <div className="absolute -left-[38.5px] sm:-left-[46.5px] top-6 w-3.5 h-3.5 rounded-full transition-transform hover:scale-125"
                     style={{
-                      background: 'linear-gradient(135deg, var(--accent-secondary), var(--accent-primary))',
+                      background: 'var(--accent-secondary)',
                       border: '2.5px solid var(--bg-primary)',
-                      boxShadow: '0 0 12px rgba(232, 116, 29, 0.4)',
                     }}
                   />
 
@@ -118,7 +117,7 @@ export default function Experience() {
                     whileHover={{ y: -4 }}
                     transition={{ duration: 0.3 }}
                     className="glass glass-hover p-4 sm:p-5 rounded-2xl relative border"
-                    style={{ borderColor: 'rgba(232, 116, 29, 0.15)' }}
+                    style={{ borderColor: 'var(--border)' }}
                   >
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                       
@@ -201,10 +200,10 @@ export default function Experience() {
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border transition-colors duration-300 cursor-pointer"
                               style={{ 
-                                borderColor: 'var(--accent-primary, #d97706)', 
-                                color: 'var(--accent-primary, #d97706)',
+                                borderColor: 'var(--accent-primary)',
+                                color: 'var(--accent-primary)',
                               }}
-                              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(217, 119, 6, 0.08)'; }}
+                              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--tint-strong)'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                             >
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -229,9 +228,9 @@ export default function Experience() {
                                   onClick={() => setSelectedCert({ url: fullUrl, title: exp.role || exp.company, isPdf: true })}
                                   className="w-full py-6 px-4 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-2 transition-all group cursor-pointer border"
                                   style={{
-                                    background: 'linear-gradient(135deg, rgba(232, 116, 29, 0.06), rgba(212, 175, 55, 0.06))',
+                                    background: 'var(--tint)',
                                     color: 'var(--accent-primary)',
-                                    borderColor: 'rgba(232, 116, 29, 0.25)',
+                                    borderColor: 'var(--border-hover)',
                                   }}
                                 >
                                   <FiFileText size={24} className="group-hover:scale-110 transition-transform" />
@@ -252,9 +251,9 @@ export default function Experience() {
                                     loading="lazy"
                                   />
                                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-                                    style={{ background: 'rgba(26, 20, 16, 0.5)', backdropFilter: 'blur(2px)' }}>
+                                    style={{ background: 'rgba(17, 29, 54, 0.6)' }}>
                                     <span className="px-3.5 py-1.5 rounded-full text-[10px] mono uppercase font-bold tracking-wider"
-                                      style={{ background: 'rgba(250, 244, 239, 0.2)', color: '#FAF4EF', border: '1px solid rgba(250, 244, 239, 0.3)' }}>
+                                      style={{ background: '#fff', color: 'var(--accent-primary)' }}>
                                       View certificate
                                     </span>
                                   </div>

@@ -101,9 +101,9 @@ export default function InterstitialSkills({
                     key={item}
                     className="px-4 py-2 rounded-xl border text-xs font-semibold mono"
                     style={{
-                      background: 'rgba(212, 175, 55, 0.05)',
+                      background: 'var(--tint)',
                       color: 'var(--accent-secondary)',
-                      borderColor: 'rgba(212, 175, 55, 0.2)'
+                      borderColor: 'var(--border)'
                     }}
                   >
                     {item}

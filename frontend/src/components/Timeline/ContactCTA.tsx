@@ -112,7 +112,7 @@ export default function ContactCTA({
                       onChange={handleChange}
                       placeholder="John Smith" 
                       required
-                      className="w-full bg-[rgba(232,116,29,0.04)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm outline-none transition-all focus:border-[var(--accent-primary)]" 
+                      className="w-full bg-[var(--tint)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm outline-none transition-all focus:border-[var(--accent-primary)]" 
                     />
                   </div>
                   <div>
@@ -124,7 +124,7 @@ export default function ContactCTA({
                       onChange={handleChange}
                       placeholder="john@email.com" 
                       required
-                      className="w-full bg-[rgba(232,116,29,0.04)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm outline-none transition-all focus:border-[var(--accent-primary)]" 
+                      className="w-full bg-[var(--tint)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm outline-none transition-all focus:border-[var(--accent-primary)]" 
                     />
                   </div>
                 </div>
@@ -137,13 +137,13 @@ export default function ContactCTA({
                     rows={4} 
                     placeholder="Tell me what's on your mind..."
                     required
-                    className="w-full bg-[rgba(232,116,29,0.04)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm outline-none resize-none transition-all focus:border-[var(--accent-primary)]" 
+                    className="w-full bg-[var(--tint)] border border-[var(--border)] rounded-xl px-4 py-3 text-sm outline-none resize-none transition-all focus:border-[var(--accent-primary)]" 
                   />
                 </div>
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="btn-gradient w-full py-3.5 rounded-lg flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-primary w-full py-3.5 rounded-lg flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Sending...' : <><FiSend size={14} /> Send Message</>}
                 </button>
@@ -159,9 +159,9 @@ export default function ContactCTA({
                 <div className="space-y-3">
                   <a 
                     href={`mailto:${email}`}
-                    className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border)] hover:border-[var(--accent-primary)]/40 hover:bg-[rgba(232,116,29,0.04)] transition-all group"
+                    className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--tint)] transition-all group"
                   >
-                    <div className="p-2 rounded-lg bg-[rgba(232,116,29,0.06)]">
+                    <div className="p-2 rounded-lg bg-[var(--tint)]">
                       <FiMail style={{ color: 'var(--accent-primary)' }} size={16} />
                     </div>
                     <div>
@@ -174,9 +174,9 @@ export default function ContactCTA({
                     href={linkedin} 
                     target="_blank" 
                     rel="noreferrer"
-                    className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border)] hover:border-[var(--accent-primary)]/40 hover:bg-[rgba(232,116,29,0.04)] transition-all group"
+                    className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--tint)] transition-all group"
                   >
-                    <div className="p-2 rounded-lg bg-[rgba(232,116,29,0.06)]">
+                    <div className="p-2 rounded-lg bg-[var(--tint)]">
                       <FiLinkedin style={{ color: 'var(--accent-primary)' }} size={16} />
                     </div>
                     <div>
@@ -189,9 +189,9 @@ export default function ContactCTA({
                     href={github} 
                     target="_blank" 
                     rel="noreferrer"
-                    className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border)] hover:border-[var(--accent-primary)]/40 hover:bg-[rgba(232,116,29,0.04)] transition-all group"
+                    className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--border)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--tint)] transition-all group"
                   >
-                    <div className="p-2 rounded-lg bg-[rgba(232,116,29,0.06)]">
+                    <div className="p-2 rounded-lg bg-[var(--tint)]">
                       <FiGithub style={{ color: 'var(--accent-primary)' }} size={16} />
                     </div>
                     <div>
@@ -203,7 +203,7 @@ export default function ContactCTA({
               </div>
 
               {/* Availability tag */}
-              <div className="border border-[var(--border)] p-4 rounded-2xl text-center bg-[rgba(212,175,55,0.03)]">
+              <div className="border border-[var(--border)] p-4 rounded-2xl text-center bg-[var(--tint)]">
                 <div className="mono text-[10px] tracking-widest" style={{ color: 'var(--accent-secondary)' }}>
                   ● CURRENT AVAILABILITY
                 </div>

@@ -55,14 +55,14 @@ export default function ResetPassword() {
 
   if (success) {
     return (
-      <main className="min-h-screen flex items-center justify-center px-4 sm:px-6 grid-bg" style={{ background: 'var(--bg-primary)' }}>
+      <main className="min-h-screen flex items-center justify-center px-4 sm:px-6" style={{ background: 'var(--bg-primary)' }}>
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md text-center glass p-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-6 mx-auto" style={{ background: 'rgba(107, 165, 118, 0.1)' }}>
             <FiCheckCircle style={{ color: 'var(--success)' }} size={32} />
           </div>
           <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>Password Reset Successful</h2>
           <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>Your password has been successfully updated. You can now log in using your new password.</p>
-          <NavLink to="/admin/login" className="btn-gradient w-full py-3.5 rounded-lg text-sm font-semibold inline-block">
+          <NavLink to="/admin/login" className="btn-primary w-full py-3.5 rounded-lg text-sm font-semibold inline-block">
             Proceed to Login
           </NavLink>
         </motion.div>
@@ -71,8 +71,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 sm:px-6 grid-bg" style={{ background: 'var(--bg-primary)' }}>
-      <div className="absolute top-1/3 right-1/2 translate-x-1/2 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(212, 175, 55, 0.05)' }} />
+    <main className="min-h-screen flex items-center justify-center px-4 sm:px-6" style={{ background: 'var(--bg-primary)' }}>
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -82,7 +81,7 @@ export default function ResetPassword() {
       >
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4"
-            style={{ background: 'rgba(232, 116, 29, 0.08)', border: '1px solid rgba(232, 116, 29, 0.2)' }}>
+            style={{ background: 'var(--tint-strong)', border: '1px solid var(--border)' }}>
             <FiLock style={{ color: 'var(--accent-secondary)' }} size={24} />
           </div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>Create New Password</h1>
@@ -100,7 +99,7 @@ export default function ResetPassword() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid rgba(232, 116, 29, 0.2)', color: 'var(--text-primary)' }}
+                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
                   placeholder="Minimum 8 characters"
                   autoFocus
                 />
@@ -116,7 +115,7 @@ export default function ResetPassword() {
                   value={passwordConfirm}
                   onChange={(e) => setPasswordConfirm(e.target.value)}
                   className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid rgba(232, 116, 29, 0.2)', color: 'var(--text-primary)' }}
+                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
                   placeholder="Repeat new password"
                 />
               </div>
@@ -125,7 +124,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-gradient w-full py-3.5 rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="btn-primary w-full py-3.5 rounded-lg text-sm font-semibold disabled:opacity-50"
             >
               {loading ? 'Resetting...' : 'Reset Password'}
             </button>

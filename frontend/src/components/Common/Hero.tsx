@@ -35,8 +35,8 @@ export default function Hero() {
   return (
     <section className="min-h-screen flex flex-col justify-center items-center relative px-6 text-center select-none overflow-hidden">
       {/* Subtle warm layout grid patterns */}
-      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full blur-3xl pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(212, 175, 55, 0.03) 0%, transparent 70%)' }} />
+      <div className="absolute inset-0 opacity-30 pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full blur-3xl pointer-events-none" style={{ background: 'radial-gradient(circle, var(--tint) 0%, transparent 70%)' }} />
 
       <div className="relative z-10 space-y-6 max-w-4xl flex flex-col items-center">
         <motion.div
@@ -48,7 +48,7 @@ export default function Hero() {
           <img 
             src="/logo.png" 
             alt="Logo" 
-            className="w-20 h-20 sm:w-24 sm:h-24 object-contain shadow-warm-md rounded-full bg-white/10 p-1 border border-white/20 backdrop-blur-md" 
+            className="w-20 h-20 sm:w-24 sm:h-24 object-contain shadow-md rounded-full bg-white/10 p-1 border border-white/20 backdrop-blur-md" 
           />
         </motion.div>
 

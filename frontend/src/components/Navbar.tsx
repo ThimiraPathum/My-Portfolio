@@ -83,7 +83,7 @@ export default function Navbar() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'backdrop-blur-xl bg-[#FAF4EF]/85 border-b border-[rgba(212,175,55,0.2)] shadow-warm-sm' : 'bg-transparent'
+        scrolled ? 'bg-[var(--bg-primary)] border-b border-[var(--border)]' : 'border-b border-transparent bg-[var(--bg-primary)]'
       }`}
     >
       <div className="site-container h-16 flex items-center justify-between">
@@ -91,7 +91,7 @@ export default function Navbar() {
         <Link
           to={linkTo(navItems[0])}
           onClick={() => setMenuOpen(false)}
-          className="flex min-w-0 items-center rounded-xl mr-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-700"
+          className="flex min-w-0 items-center rounded-xl mr-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
         >
           <Brand name={settings.home_name || 'Thimira Pathum'} />
         </Link>
@@ -119,7 +119,7 @@ export default function Navbar() {
                     layoutId="nav-indicator"
                     className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full"
                     style={{
-                      background: 'var(--accent-primary)',
+                      background: 'var(--accent-secondary)',
                     }}
                     transition={{
                       type: 'spring',
@@ -157,9 +157,9 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             id="mobile-navigation"
-            className="xl:hidden backdrop-blur-xl border-b border-[rgba(212,175,55,0.2)]"
+            className="xl:hidden border-b border-[var(--border)]"
             style={{
-              backgroundColor: 'rgba(250, 244, 239, 0.97)',
+              backgroundColor: 'var(--bg-primary)',
             }}
           >
             <div className="site-container py-4 flex flex-col gap-1">
@@ -174,7 +174,7 @@ export default function Navbar() {
                     className="nav-link flex min-h-11 items-center px-4 py-3 rounded-lg text-sm font-medium transition-colors"
                     style={{
                       color: isActive ? 'var(--accent-primary)' : 'var(--nav-text)',
-                      backgroundColor: isActive ? 'rgba(232, 116, 29, 0.08)' : 'transparent',
+                      backgroundColor: isActive ? 'var(--tint-strong)' : 'transparent',
                       fontWeight: isActive ? 600 : 500,
                     }}
                   >

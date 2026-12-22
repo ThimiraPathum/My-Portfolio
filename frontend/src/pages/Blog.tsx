@@ -47,13 +47,12 @@ export default function BlogList() {
   const visibleBlogs = blogs.slice(0, visibleCount);
 
   return (
-    <main className="relative pt-24 pb-20 px-5 sm:px-6 min-h-screen grid-bg">
-      <div className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none" style={{ background: 'rgba(232, 116, 29, 0.04)' }} />
+    <main className="relative pt-24 pb-20 px-5 sm:px-6 min-h-screen">
 
       <div className="section-container relative z-10">
         {/* Page Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
-          <SectionTitle lead="All" accent="Articles" />
+          <SectionTitle title="All Articles" />
           {!loading && blogs.length > 0 && (
             <p className="mt-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
               Showing {Math.min(visibleCount, blogs.length)} of {blogs.length} articles
@@ -99,10 +98,10 @@ export default function BlogList() {
                     ) : (
                       // Published Post Vertical Card
                       <NavLink to={`/blog/${blog.slug}`} className="block group flex-1 flex flex-col">
-                        <div className="glass glass-hover flex flex-col justify-between flex-1 overflow-hidden relative rounded-2xl border transition-all duration-300" style={{ borderColor: 'rgba(232, 116, 29, 0.15)' }}>
+                        <div className="glass glass-hover flex flex-col justify-between flex-1 overflow-hidden relative rounded-2xl border transition-all duration-300" style={{ borderColor: 'var(--border)' }}>
                           {/* Full-width Image at Top */}
                           {blog.cover_image && (
-                            <div className="w-full aspect-[16/9] overflow-hidden" style={{ borderBottom: '1px solid var(--border)' }}>
+                            <div className="w-full aspect-[16/9] overflow-hidden bg-[var(--tint-strong)]" style={{ borderBottom: '1px solid var(--border)' }}>
                               <img
                                 src={getSafeUrl(blog.cover_image)}
                                 alt=""
@@ -116,7 +115,7 @@ export default function BlogList() {
                           <div className="p-6 flex flex-col justify-between flex-1">
                             <div>
                               <div className="text-xs mb-2.5 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-600" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)]" />
                                 {displayDate ? new Date(displayDate).toLocaleDateString('en-US', {
                                   month: 'long', day: 'numeric', year: 'numeric'
                                 }) : 'Recently Published'}
@@ -148,17 +147,17 @@ export default function BlogList() {
                   onClick={() => setVisibleCount((prev) => prev + 6)}
                   className="px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-all border group cursor-pointer"
                   style={{
-                    borderColor: 'rgba(232, 116, 29, 0.35)',
+                    borderColor: 'var(--border-hover)',
                     color: 'var(--accent-primary)',
-                    background: 'rgba(232, 116, 29, 0.05)',
+                    background: 'var(--tint)',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(232, 116, 29, 0.12)';
+                    e.currentTarget.style.background = 'var(--tint-strong)';
                     e.currentTarget.style.borderColor = 'var(--accent-primary)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(232, 116, 29, 0.05)';
-                    e.currentTarget.style.borderColor = 'rgba(232, 116, 29, 0.35)';
+                    e.currentTarget.style.background = 'var(--tint)';
+                    e.currentTarget.style.borderColor = 'var(--border-hover)';
                   }}
                 >
                   <span>Load More Articles ({blogs.length - visibleCount} remaining)</span>

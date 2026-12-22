@@ -65,7 +65,7 @@ export default function Projects({ limit }: ProjectsProps) {
       <div className="section-container">
         {/* Heading */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="section-header mb-6">
-          <SectionTitle lead={limit ? 'Featured' : 'My'} accent="Projects" />
+          <SectionTitle title={limit ? 'Featured Projects' : 'My Projects'} />
 
           {/* Filter tabs — rendered only when not limited */}
           {!limit && (
@@ -78,9 +78,9 @@ export default function Projects({ limit }: ProjectsProps) {
                   onClick={() => setFilter(cat)}
                   className="min-h-11 px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
                   style={{
-                    background: filter === cat ? 'rgba(232, 116, 29, 0.1)' : 'transparent',
+                    background: filter === cat ? 'var(--tint-strong)' : 'transparent',
                     color: filter === cat ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                    border: `1px solid ${filter === cat ? 'rgba(232, 116, 29, 0.3)' : 'var(--border)'}`,
+                    border: `1px solid ${filter === cat ? 'var(--border-hover)' : 'var(--border)'}`,
                   }}
                 >
                   {cat === 'All' && <FiFilter size={12} />}
@@ -114,7 +114,7 @@ export default function Projects({ limit }: ProjectsProps) {
                       whileHover={{ y: -6 }}
                       transition={{ delay: i * 0.08, duration: 0.4 }}
                       className="glass glass-hover p-0 group flex flex-col overflow-hidden rounded-2xl relative border"
-                      style={{ borderColor: 'rgba(232, 116, 29, 0.15)' }}
+                      style={{ borderColor: 'var(--border)' }}
                     >
                       {/* Project Image Placeholder / Thumbnail */}
                       <NavLink to={`/project/${project.id}`} tabIndex={-1} aria-hidden="true" className="block relative w-full aspect-[16/9] overflow-hidden bg-black/5" style={{ borderBottom: '1px solid var(--border)' }}>
@@ -126,29 +126,24 @@ export default function Projects({ limit }: ProjectsProps) {
                             className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-stone-400"
-                            style={{ background: 'linear-gradient(135deg, rgba(232, 116, 29, 0.05), rgba(212, 175, 55, 0.05))' }}>
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400"
+                            style={{ background: 'var(--tint)' }}>
                             <FiCode size={32} style={{ color: 'var(--accent-primary)' }} />
                             <span className="mono text-xs uppercase tracking-wider">{project.category} Project</span>
                           </div>
                         )}
 
-                        {/* Warm gradient overlay */}
-                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                          style={{ background: 'linear-gradient(to top, rgba(26, 20, 16, 0.4), transparent)' }}
-                        />
-
                         {/* Category & Status Badges */}
                         <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
                           {project.featured && (
-                            <span className="mono text-[10px] px-2.5 py-1 rounded-full font-semibold backdrop-blur-md"
-                              style={{ color: '#D4AF37', background: 'rgba(26, 20, 16, 0.75)', border: '1px solid rgba(212, 175, 55, 0.4)' }}>
+                            <span className="mono text-[10px] px-2.5 py-1 rounded-full font-semibold"
+                              style={{ color: '#fff', background: 'var(--accent-primary)' }}>
                               ★ Featured
                             </span>
                           )}
                           {project.coming_soon && (
-                            <span className="mono text-[10px] px-2.5 py-1 rounded-full font-semibold backdrop-blur-md"
-                              style={{ color: '#FFA500', background: 'rgba(26, 20, 16, 0.75)', border: '1px solid rgba(255, 165, 0, 0.4)' }}>
+                            <span className="mono text-[10px] px-2.5 py-1 rounded-full font-semibold"
+                              style={{ color: 'var(--accent-primary)', background: '#fff', border: '1px solid var(--border)' }}>
                               In Progress
                             </span>
                           )}
@@ -207,8 +202,8 @@ export default function Projects({ limit }: ProjectsProps) {
                                 }}
                                 onMouseEnter={(e) => {
                                   e.currentTarget.style.color = 'var(--accent-primary)';
-                                  e.currentTarget.style.borderColor = 'rgba(232, 116, 29, 0.4)';
-                                  e.currentTarget.style.background = 'rgba(232, 116, 29, 0.05)';
+                                  e.currentTarget.style.borderColor = 'var(--border-hover)';
+                                  e.currentTarget.style.background = 'var(--tint)';
                                 }}
                                 onMouseLeave={(e) => {
                                   e.currentTarget.style.color = 'var(--text-secondary)';
@@ -225,7 +220,7 @@ export default function Projects({ limit }: ProjectsProps) {
                                 href={project.live_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="btn-gradient px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-warm-xs hover:scale-105 transition-all"
+                                className="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs hover:scale-105 transition-all"
                               >
                                 <span>View Live</span>
                                 <FiExternalLink size={13} />
@@ -245,7 +240,7 @@ export default function Projects({ limit }: ProjectsProps) {
               <div className="text-center mt-8">
                 <NavLink
                   to="/projects"
-                  className="btn-gradient px-8 py-3.5 rounded-xl inline-flex items-center gap-2 text-sm font-semibold shadow-warm-md hover:scale-105 transition-all"
+                  className="btn-primary px-8 py-3.5 rounded-xl inline-flex items-center gap-2 text-sm font-semibold shadow-md hover:scale-105 transition-all"
                 >
                   View All Projects <FiArrowRight size={16} />
                 </NavLink>

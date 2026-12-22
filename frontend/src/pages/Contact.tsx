@@ -40,7 +40,7 @@ export default function Contact() {
 
   const inputStyle = {
     background: 'var(--bg-primary)',
-    border: '1px solid rgba(232, 116, 29, 0.2)',
+    border: '1px solid var(--border)',
     color: 'var(--text-primary)',
   };
 
@@ -49,7 +49,7 @@ export default function Contact() {
       <div className="section-container">
         {/* Heading */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <SectionTitle lead="Get In" accent="Touch" />
+          <SectionTitle title="Get In Touch" />
           <p className="mt-5 max-w-2xl text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Interested in collaboration, project ideas, or technology conversations?
             Let's connect and build something meaningful.
@@ -90,7 +90,7 @@ export default function Contact() {
                   className="w-full rounded-xl px-4 py-3 text-sm outline-none resize-none transition-all" style={inputStyle} />
               </div>
               <button type="submit" disabled={loading}
-                className="btn-gradient w-full py-3.5 rounded-lg flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                className="btn-primary w-full py-3.5 rounded-lg flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
                 {loading ? 'Sending...' : <><FiSend size={14} /> Send Message</>}
               </button>
             </form>
@@ -111,15 +111,15 @@ export default function Contact() {
                     className="flex items-center gap-3 p-3.5 rounded-xl transition-all group"
                     style={{ border: '1px solid var(--border)' }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'rgba(232, 116, 29, 0.3)';
-                      e.currentTarget.style.background = 'rgba(232, 116, 29, 0.04)';
+                      e.currentTarget.style.borderColor = 'var(--border-hover)';
+                      e.currentTarget.style.background = 'var(--tint)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.borderColor = 'var(--border)';
                       e.currentTarget.style.background = 'transparent';
                     }}
                   >
-                    <div className="p-2 rounded-lg transition-colors" style={{ background: 'rgba(232, 116, 29, 0.06)' }}>
+                    <div className="p-2 rounded-lg transition-colors" style={{ background: 'var(--tint)' }}>
                       <Icon style={{ color: 'var(--accent-primary)' }} size={16} />
                     </div>
                     <div className="min-w-0">

@@ -61,7 +61,7 @@ function ProjectView({ id }: { id: string }) {
   }
 
   return (
-    <main className="pt-24 pb-20 px-5 sm:px-6 min-h-screen grid-bg">
+    <main className="pt-24 pb-20 px-5 sm:px-6 min-h-screen">
       <div className="max-w-4xl mx-auto">
         <NavLink to="/projects" className="inline-flex items-center gap-2 text-sm mono mb-8 transition-colors"
           style={{ color: 'var(--accent-primary)' }}
@@ -75,7 +75,7 @@ function ProjectView({ id }: { id: string }) {
           <header className="mb-10 text-center">
             {project.coming_soon && (
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs mono mb-4"
-                style={{ background: 'rgba(255, 165, 0, 0.1)', color: 'var(--accent-amber)', border: '1px solid rgba(255, 165, 0, 0.2)' }}>
+                style={{ background: 'var(--tint-strong)', color: 'var(--accent-primary)', border: '1px solid var(--border)' }}>
                 <FiClock size={12} /> In Progress
               </div>
             )}
@@ -86,7 +86,7 @@ function ProjectView({ id }: { id: string }) {
             <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
               {project.tech_stack?.map((tech: string) => (
                 <span key={tech} className="px-3 py-1 rounded-full text-sm"
-                  style={{ background: 'rgba(232, 116, 29, 0.08)', color: 'var(--accent-primary)', border: '1px solid rgba(232, 116, 29, 0.2)' }}>
+                  style={{ background: 'var(--tint-strong)', color: 'var(--accent-primary)', border: '1px solid var(--border)' }}>
                   {tech}
                 </span>
               ))}
@@ -96,12 +96,12 @@ function ProjectView({ id }: { id: string }) {
               {project.github_url && (
                 <a href={project.github_url} target="_blank" rel="noreferrer"
                   className="flex items-center gap-2 px-4 py-2 rounded-lg transition"
-                  style={{ background: 'rgba(232, 116, 29, 0.05)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
+                  style={{ background: 'var(--tint)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
                   <FiGithub /> Source Code
                 </a>
               )}
               {project.live_url && (
-                <a href={project.live_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg btn-gradient transition">
+                <a href={project.live_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg btn-primary transition">
                   <FiExternalLink /> Live Demo
                 </a>
               )}
@@ -127,7 +127,7 @@ function ProjectView({ id }: { id: string }) {
                   playsInline
                   preload="metadata"
                   aria-label={`${project.title} demo video`}
-                  className="w-full aspect-video max-h-[600px] bg-stone-900 object-contain"
+                  className="w-full aspect-video max-h-[600px] bg-slate-900 object-contain"
                 />
               </div>
             )}

@@ -71,7 +71,7 @@ export default function CodeBlock({ language, value }: CodeBlockProps) {
         customStyle={{
           margin: 0,
           padding: "1rem",
-          background: "#fffefc",
+          background: "#f7f9fc",
           fontSize: "0.875rem",
           lineHeight: 1.6,
         }}

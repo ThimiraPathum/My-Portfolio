@@ -107,7 +107,7 @@ export default function BlogPost() {
             {blog.comments?.map((comment) => (
               <div key={comment.id} className="glass p-5 flex gap-4">
                 <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold uppercase shrink-0"
-                  style={{ background: 'rgba(232, 116, 29, 0.1)', color: 'var(--accent-primary)' }}>
+                  style={{ background: 'var(--tint-strong)', color: 'var(--accent-primary)' }}>
                   {comment.name.charAt(0)}
                 </div>
                 <div>
@@ -127,16 +127,16 @@ export default function BlogPost() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input type="text" aria-label="Name" autoComplete="name" placeholder="Name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid rgba(232, 116, 29, 0.2)', color: 'var(--text-primary)' }} />
+                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }} />
                 <input type="email" aria-label="Email (will not be published)" autoComplete="email" placeholder="Email (will not be published)" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid rgba(232, 116, 29, 0.2)', color: 'var(--text-primary)' }} />
+                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }} />
               </div>
               <textarea aria-label="Comment" placeholder="Share your thoughts..." rows={4} required value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })}
                 className="w-full rounded-xl px-4 py-3 text-sm outline-none resize-none transition-all"
-                style={{ background: 'var(--bg-primary)', border: '1px solid rgba(232, 116, 29, 0.2)', color: 'var(--text-primary)' }} />
+                style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }} />
               <button type="submit" disabled={commenting}
-                className="btn-gradient px-6 py-3 rounded-lg text-sm font-semibold disabled:opacity-50">
+                className="btn-primary px-6 py-3 rounded-lg text-sm font-semibold disabled:opacity-50">
                 {commenting ? 'Submitting...' : 'Post Comment'}
               </button>
             </form>
