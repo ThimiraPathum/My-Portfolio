@@ -17,9 +17,9 @@ class MessageController extends Controller
     {
         $validated = $request->validate([
             'name'    => 'required|string|max:100',
-            'email'   => 'required|email',
+            'email'   => 'required|email|max:255',
             'subject' => 'nullable|string|max:255',
-            'message' => 'required|string',
+            'message' => 'required|string|max:5000',
         ]);
 
         if (empty($validated['subject'])) {

@@ -1,138 +1,53 @@
-import { motion } from 'framer-motion';
-import { FiServer, FiCpu, FiGitMerge, FiLayers, FiArrowRight } from 'react-icons/fi';
-import { useSettings } from '../context/useSettings';
-import { Link, NavLink } from 'react-router-dom';
-import SectionTitle from '../components/SectionTitle';
+import { Link, useLocation } from 'react-router-dom';
+import { FiArrowRight } from 'react-icons/fi';
 import MarkdownRenderer from '../components/MarkdownRenderer';
+import Reveal from '../components/Reveal';
+import SectionTitle from '../components/SectionTitle';
+import { useSettings } from '../context/useSettings';
+import { shortParagraphs } from '../lib/text';
 
-const expertise = [
-  {
-    icon: FiCpu,
-    title: 'AI & Machine Learning',
-    desc: 'Building machine learning applications with Python, Scikit-learn, TensorFlow, and PyTorch, supported by data analysis and visualization.',
-  },
-  {
-    icon: FiLayers,
-    title: 'Full-Stack Development',
-    desc: 'Developing responsive interfaces and backend APIs with React, TypeScript, FastAPI, and Laravel, backed by relational and NoSQL databases.',
-  },
-  {
-    icon: FiGitMerge,
-    title: 'LLMs & Agentic AI',
-    desc: 'Integrating local and cloud-based language models and building multi-step AI workflows with LangChain, LangGraph, and Ollama.',
-  },
-  {
-    icon: FiServer,
-    title: 'DevOps & Cloud',
-    desc: 'Containerizing and deploying applications with Docker, GitHub Actions, Linux, and cloud platforms including Azure and AWS.',
-  },
+const areas = [
+  { title: 'AI and machine learning', text: 'Models built with Python, Scikit-learn, TensorFlow and PyTorch, backed by data analysis and visualisation.' },
+  { title: 'Full-stack development', text: 'Responsive interfaces and APIs with React, TypeScript, FastAPI and Laravel, on relational and NoSQL databases.' },
+  { title: 'LLMs and agentic AI', text: 'Local and cloud language models, and multi-step workflows with LangChain, LangGraph and Ollama.' },
+  { title: 'DevOps and cloud', text: 'Applications packaged and deployed with Docker, GitHub Actions and Linux, on Azure and AWS.' },
 ];
 
-const containerVariants = { hidden: {}, visible: { transition: { staggerChildren: 0.12 } } };
-const itemVariants = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
+const defaultJourney = 'I started out as an industrial mechanic. Preventive maintenance and troubleshooting taught me a careful, hands-on way of working, and I brought it with me into software engineering.';
+const defaultBio = "I'm an ICT undergraduate at the University of Colombo, working on AI/ML engineering and full-stack software through academic and personal projects.";
 
 export default function About() {
   const { settings } = useSettings();
-
-  const email = settings.social_email;
-
-  const bio = settings.about_bio ??
-    `I am Thimira Pathum, an Information and Communication Technology undergraduate at the University of Colombo whose career is defined by optimizing complex systems.
-
-My professional roots as an award-winning industrial mechanic instilled a rigorous, hands-on approach to preventive maintenance and troubleshooting. I brought that analytical mindset into software engineering, and it now drives my journey into DevOps and MLOps.
-
-I thrive at the intersection of infrastructure and development — combining my expertise in custom Linux architectures, backend development (Java, Laravel), and networking to automate workflows, streamline deployments, and operationalize machine learning models.
-
-I am passionate about building resilient systems that bridge the gap between clean code and reliable production environments.`;
+  const onHome = useLocation().pathname === '/';
+  const journey = settings.about_journey ?? defaultJourney;
 
   return (
-    <section id="about-section" className="pt-24 pb-16 px-5 sm:px-6">
-      <div className="section-container">
-
-        {/* Section header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.5 }}
-          className="section-header mb-8"
-        >
-          <SectionTitle title="About Me" />
-        </motion.div>
-
-        {/* Main content — 2 column */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-
-          {/* Left — Bio */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.6 }}
-          >
-
-
-            {/* Bio text */}
-            <MarkdownRenderer content={bio} className="about-bio mb-5" />
-
-            {/* CTAs */}
-            <div className="flex flex-wrap gap-3">
-              {email
-                ? <a href={`mailto:${email}`} className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></a>
-                : <Link to="/contact" className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm">Get In Touch <FiArrowRight size={14} /></Link>}
-              <NavLink
-                to="/projects"
-                className="btn-outline"
-              >
-                View Projects
-              </NavLink>
-            </div>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-50px' }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-          >
-            {expertise.map((item) => (
-              <motion.div
-                key={item.title}
-                variants={itemVariants}
-                className="p-4 rounded-2xl flex flex-col gap-2 transition-all duration-300"
-                style={{
-                  background: '#FFFFFF',
-                  border: '1px solid var(--border)',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'var(--tint)';
-                  e.currentTarget.style.borderColor = 'var(--border-hover)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#FFFFFF';
-                  e.currentTarget.style.borderColor = 'var(--border)';
-                }}
-              >
-                <div
-                  className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: 'var(--tint-strong)' }}
-                >
-                  <item.icon size={15} style={{ color: 'var(--accent-primary)' }} />
-                </div>
-                <div>
-                  <div className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-                    {item.title}
+    <section id="about-section" className="section">
+      <div className="wrap split">
+        <SectionTitle title="About me" />
+        <Reveal className="max-w-[46rem]">
+          {journey && <p className="font-reading text-[1.375rem] leading-[1.5] sm:text-[1.625rem]">{journey}</p>}
+          <MarkdownRenderer content={shortParagraphs(settings.about_bio || defaultBio)} className={`text-[1.0625rem] leading-[1.75] text-soft ${journey ? 'mt-7' : ''}`} />
+          {onHome ? (
+            <Link to="/about" className="text-link mt-5 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]">What I work on <FiArrowRight className="arrow" size={16} aria-hidden="true" /></Link>
+          ) : (
+            <>
+              <h2 className="mt-14 text-2xl font-semibold tracking-tight">What I work on</h2>
+              <dl className="mt-5 border-t border-line-strong">
+                {areas.map(area => (
+                  <div key={area.title} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6">
+                    <dt className="font-semibold">{area.title}</dt>
+                    <dd className="text-soft">{area.text}</dd>
                   </div>
-                  <div className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
-                    {item.desc}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-
+                ))}
+              </dl>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/projects" className="btn-primary">View projects</Link>
+                <Link to="/contact" className="btn-outline">Contact me</Link>
+              </div>
+            </>
+          )}
+        </Reveal>
       </div>
     </section>
   );

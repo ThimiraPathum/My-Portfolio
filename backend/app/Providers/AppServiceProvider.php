@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
-            return config('app.frontend_url', 'http://localhost:5173') . "/reset-password?token={$token}&email={$notifiable->getEmailForPasswordReset()}";
+            return config('app.frontend_url', 'http://localhost:5173') . "/reset-password?token={$token}&email=".urlencode($notifiable->getEmailForPasswordReset());
         });
     }
 }

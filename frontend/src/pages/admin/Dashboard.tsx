@@ -61,6 +61,9 @@ const fields: Record<Resource, Field[]> = {
 };
 const settingsFields: Field[] = [
   { key: 'home_name', label: 'Full name', required: true },
+  { key: 'home_status', label: 'Availability line' },
+  { key: 'home_summary', label: 'Homepage introduction', type: 'textarea', hint: 'One or two sentences under your name.' },
+  { key: 'about_journey', label: 'Your story, in short', type: 'textarea', hint: 'Shown larger at the top of About me. Leave empty to hide it.' },
   { key: 'about_bio', label: 'About me', type: 'textarea', hint: 'Separate paragraphs with a blank line. Markdown supported.' },
   { key: 'social_email', label: 'Contact email' },
   { key: 'social_github', label: 'GitHub URL', type: 'url' },
@@ -81,7 +84,7 @@ function useLoad<T>(loader: () => Promise<{ data: T }>) {
       .catch(error => { if (active) setState({ error: errorMessage(error, 'Could not load this section.') }); });
     return () => { active = false; };
   }, [loader, revision]);
-  return { ...state, reload: () => setRevision(value => value + 1) };
+  return { ...state, reload: () => { setState(previous => previous.error ? {} : previous); setRevision(value => value + 1); } };
 }
 function LoadState({ error, retry }: { error?: string; retry: () => void }) {
   return <div className="admin-empty" role="status">{error ? <><p>{error}</p><button onClick={retry}>Try again</button></> : 'Loading…'}</div>;
@@ -151,6 +154,7 @@ function SettingsForm({ initial, onDirty }: { initial: Record<string, string>; o
   }
   return <form className="admin-card" onSubmit={save}><fieldset disabled={saving || uploading}><div className="admin-form-grid">
     <UploadField field={{ key: 'profile_photo', label: 'Profile photo', type: 'image' }} value={draft.profile_photo || ''} onChange={value => setDraft(prev => ({ ...prev, profile_photo: value }))} onBusy={setUploading} />
+    <UploadField field={{ key: 'resume_url', label: 'CV', type: 'document' }} value={draft.resume_url || ''} onChange={value => setDraft(prev => ({ ...prev, resume_url: value }))} onBusy={setUploading} />
     {settingsFields.map(field => <FieldInput key={field.key} field={field} value={draft[field.key] || ''} onChange={value => setDraft(prev => ({ ...prev, [field.key]: String(value) }))} />)}
     </div></fieldset><div className="admin-savebar"><span>{uploading ? 'Uploading…' : dirty ? 'Unsaved changes' : 'All changes saved'}</span><button className="admin-primary" disabled={saving || uploading || !dirty}>{saving ? 'Saving…' : 'Save settings'}</button></div></form>;
 }
@@ -234,7 +238,7 @@ function Inbox({ comments = false }: { comments?: boolean }) {
   if (!data) return <LoadState error={error} retry={reload} />;
   if (!data.length) return <div className="admin-empty">No {comments ? 'comments' : 'messages'} yet.</div>;
   return <div className="admin-list">{data.map(item => <article className="admin-card" key={item.id}>
-    <div className="admin-row"><div className="admin-row-body"><h3>{'subject' in item ? item.subject || 'Message' : item.blog?.title || 'Blog comment'}</h3><p>{item.name} · {new Date(item.created_at).toLocaleDateString()}</p></div><span className="admin-badge">{'approved' in item ? item.approved ? 'Approved' : 'Pending review' : item.read ? 'Read' : 'Unread'}</span></div>
+    <div className="admin-row"><div className="admin-row-body"><h3>{'subject' in item ? (item.subject && item.subject !== 'Portfolio Contact' ? item.subject : `Message from ${item.name}`) : item.blog?.title || 'Blog comment'}</h3><p>{item.name} · {new Date(item.created_at).toLocaleDateString()}</p></div><span className="admin-badge">{'approved' in item ? item.approved ? 'Approved' : 'Pending review' : item.read ? 'Read' : 'Unread'}</span></div>
     {comments || expanded === item.id ? <><p className="admin-message">{'body' in item ? item.body : item.message}</p><p className="admin-muted">{item.email}</p></> : <p className="admin-message admin-excerpt">{'message' in item ? item.message : ''}</p>}
     <div className="admin-actions">
       {!comments && <button disabled={busy} onClick={() => { setExpanded(expanded === item.id ? null : item.id); if ('read' in item && !item.read) void act(() => api.markRead(item.id)); }}>{expanded === item.id ? 'Collapse' : 'Read message'}</button>}

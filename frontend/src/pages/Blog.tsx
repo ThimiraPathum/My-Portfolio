@@ -1,179 +1,38 @@
+import { useState } from 'react';
+import { getBlogs } from '../api';
+import ArticleRow from '../components/ArticleRow';
 import LoadError from '../components/LoadError';
 import SectionTitle from '../components/SectionTitle';
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { NavLink } from 'react-router-dom';
-import { FiArrowRight, FiClock, FiChevronDown } from 'react-icons/fi';
-import { getBlogs, getSafeUrl } from '../api';
+import { useRemote } from '../hooks/useRemote';
 
-interface Blog {
-  id: number;
-  title: string;
-  slug: string;
-  excerpt: string;
-  cover_image: string | null;
-  status: string;
-  coming_soon: boolean;
-  published_at: string | null;
-  created_at: string;
-}
+const PAGE = 10;
+// Kept between visits, so Back returns to a list of the same length.
+let lastCount = PAGE;
 
 export default function BlogList() {
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState<number>(6);
-
-  const fetchBlogs = () => {
-    getBlogs()
-      .then(({ data }) => {
-        if (Array.isArray(data)) {
-          setBlogs(data);
-        } else {
-          setBlogs([]);
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to load blog posts:', err);
-        setError('Failed to fetch blog posts. Please check your backend connection.');
-      })
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    fetchBlogs();
-  }, []);
-
-  const visibleBlogs = blogs.slice(0, visibleCount);
+  const { data: posts = [], error, loading, retry } = useRemote('blogs', getBlogs);
+  const [count, setCount] = useState(lastCount);
+  const showMore = () => { lastCount = count + PAGE; setCount(lastCount); };
 
   return (
-    <main className="relative pt-24 pb-20 px-5 sm:px-6 min-h-screen">
-
-      <div className="section-container relative z-10">
-        {/* Page Header */}
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
-          <SectionTitle title="All Articles" />
-          {!loading && blogs.length > 0 && (
-            <p className="mt-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Showing {Math.min(visibleCount, blogs.length)} of {blogs.length} articles
-            </p>
+    <section aria-busy={loading} className="section min-h-screen">
+      <div className="wrap">
+        <SectionTitle title="Blog">Notes on software, AI and security, with the occasional film or game.</SectionTitle>
+        <div className="mt-10 max-w-[60rem]">
+          {error ? <LoadError subject="articles" onRetry={retry} /> : loading ? (
+            // As tall as the list it stands in for, so nothing jumps when the articles arrive.
+            <div className="space-y-7" role="status" aria-label="Loading articles">{Array.from({ length: PAGE }, (_, row) => <div key={row} className="skeleton h-44 md:h-[7.35rem]" />)}</div>
+          ) : posts.length === 0 ? <p className="text-soft">No articles published yet.</p> : (
+            <>
+              <ul className="divide-y divide-line border-y border-line-strong">{posts.slice(0, count).map(post => <li key={post.id}><ArticleRow heading="h2" post={post} showCover /></li>)}</ul>
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {count < posts.length && <button type="button" onClick={showMore} className="btn-outline">Show more articles</button>}
+                <p className="text-sm text-soft">Showing {Math.min(count, posts.length)} of {posts.length}</p>
+              </div>
+            </>
           )}
-        </motion.div>
-
-        {error && <LoadError subject="articles" onRetry={() => { setLoading(true); setError(null); fetchBlogs(); }} />}
-
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="glass h-96 animate-pulse rounded-2xl" />
-            ))}
-          </div>
-        ) : (
-          <div>
-            {/* 3-Column Responsive Grid with Vertical Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
-              {visibleBlogs.map((blog, i) => {
-                const displayDate = blog.published_at || blog.created_at;
-
-                return (
-                  <motion.div
-                    key={blog.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: (i % 6) * 0.08 }}
-                    className="flex"
-                  >
-                    {blog.coming_soon ? (
-                      // Coming Soon Vertical Card
-                      <div className="glass p-6 opacity-70 rounded-2xl flex-1 flex flex-col justify-between" style={{ borderStyle: 'dashed' }}>
-                        <div>
-                          <div className="flex items-center gap-2 mb-2" style={{ color: 'var(--accent-amber)' }}>
-                            <FiClock size={14} />
-                            <span className="mono text-[10px] uppercase tracking-wider">Coming Soon</span>
-                          </div>
-                          <h2 className="text-xl font-semibold mb-2" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>{blog.title}</h2>
-                          <p className="text-sm line-clamp-3" style={{ color: 'var(--text-secondary)' }}>{blog.excerpt}</p>
-                        </div>
-                      </div>
-                    ) : (
-                      // Published Post Vertical Card
-                      <NavLink to={`/blog/${blog.slug}`} className="block group flex-1 flex flex-col">
-                        <div className="glass glass-hover flex flex-col justify-between flex-1 overflow-hidden relative rounded-2xl border transition-all duration-300" style={{ borderColor: 'var(--border)' }}>
-                          {/* Full-width Image at Top */}
-                          {blog.cover_image && (
-                            <div className="w-full aspect-[16/9] overflow-hidden bg-[var(--tint-strong)]" style={{ borderBottom: '1px solid var(--border)' }}>
-                              <img
-                                src={getSafeUrl(blog.cover_image)}
-                                alt=""
-                                loading="lazy"
-                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                              />
-                            </div>
-                          )}
-
-                          {/* Card Content Area below Image */}
-                          <div className="p-6 flex flex-col justify-between flex-1">
-                            <div>
-                              <div className="text-xs mb-2.5 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)]" />
-                                {displayDate ? new Date(displayDate).toLocaleDateString('en-US', {
-                                  month: 'long', day: 'numeric', year: 'numeric'
-                                }) : 'Recently Published'}
-                              </div>
-                              <h2 className="text-xl font-semibold mb-3 leading-snug transition-colors line-clamp-2" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
-                                {blog.title}
-                              </h2>
-                              <p className="text-sm leading-relaxed mb-6 line-clamp-3" style={{ color: 'var(--text-secondary)' }}>
-                                {blog.excerpt}
-                              </p>
-                            </div>
-
-                            <div className="flex items-center gap-2 text-sm font-semibold group-hover:translate-x-1 transition-transform pt-2" style={{ color: 'var(--accent-primary)' }}>
-                              Read Post <FiArrowRight size={16} />
-                            </div>
-                          </div>
-                        </div>
-                      </NavLink>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {/* Load More Button */}
-            {!loading && visibleCount < blogs.length && (
-              <div className="text-center pt-4">
-                <button
-                  onClick={() => setVisibleCount((prev) => prev + 6)}
-                  className="px-6 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2 transition-all border group cursor-pointer"
-                  style={{
-                    borderColor: 'var(--border-hover)',
-                    color: 'var(--accent-primary)',
-                    background: 'var(--tint)',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'var(--tint-strong)';
-                    e.currentTarget.style.borderColor = 'var(--accent-primary)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'var(--tint)';
-                    e.currentTarget.style.borderColor = 'var(--border-hover)';
-                  }}
-                >
-                  <span>Load More Articles ({blogs.length - visibleCount} remaining)</span>
-                  <FiChevronDown size={16} className="group-hover:translate-y-0.5 transition-transform" />
-                </button>
-              </div>
-            )}
-
-            {!loading && !error && blogs.length === 0 && (
-              <div className="text-center py-20 mono text-sm" style={{ color: 'var(--text-secondary)' }}>
-                No blog posts published yet, check back soon!
-              </div>
-            )}
-          </div>
-        )}
+        </div>
       </div>
-    </main>
+    </section>
   );
 }

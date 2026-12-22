@@ -21,7 +21,7 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await forgotPassword(email);
-      toast.success('Password reset link sent to your email.');
+      toast.success('If that address belongs to an admin, a reset link is on its way.');
       navigate('/admin/login');
     } catch (error) {
       toast.error(errorMessage(error));
@@ -34,33 +34,34 @@ export default function ForgotPassword() {
     <main className="min-h-screen flex items-center justify-center px-4 sm:px-6" style={{ background: 'var(--bg-primary)' }}>
 
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.35 }}
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4"
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-lg mb-4"
             style={{ background: 'var(--tint-strong)', border: '1px solid var(--border)' }}>
             <FiShield style={{ color: 'var(--accent-secondary)' }} size={24} />
           </div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>Reset Password</h1>
-          <p className="text-sm mt-1 mono" style={{ color: 'var(--text-secondary)' }}>Enter email to receive reset link</p>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Reset Password</h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>Enter email to receive reset link</p>
         </div>
 
-        <div className="glass p-6 sm:p-8">
+        <div className="rounded-lg border border-line bg-card p-6 sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs mono mb-1.5" style={{ color: 'var(--text-secondary)' }}>Email</label>
+              <label htmlFor="forgot-email" className="block text-sm font-semibold mb-1.5">Email</label>
               <div className="relative">
                 <FiMail className="absolute left-3.5 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--text-secondary)' }} />
                 <input
+                  id="forgot-email"
                   type="email"
+                  required
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
-                  placeholder="admin@portfolio.com"
+                  className="field pl-10"
                   autoFocus
                 />
               </div>
@@ -69,7 +70,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full py-3.5 rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="btn-primary w-full"
             >
               {loading ? 'Sending link...' : 'Send Reset Link'}
             </button>

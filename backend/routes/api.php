@@ -22,19 +22,19 @@ Route::get('/skills/derived', [SkillController::class, 'derivedFromProjects']);
 Route::get('/blogs', [BlogController::class, 'index']);
 Route::get('/blogs/{slug}', [BlogController::class, 'show']);
 Route::get('/experiences', [ExperienceController::class, 'index']);
-Route::post('/messages', [MessageController::class, 'store']);
+Route::middleware('throttle:5,10,contact')->post('/messages', [MessageController::class, 'store']);
 Route::get('/settings', [SiteSettingController::class, 'index']);
 
 // Comments (Public)
-Route::post('/blogs/{blogId}/comments', [CommentController::class, 'store']);
+Route::middleware('throttle:5,10,comments')->post('/blogs/{blogId}/comments', [CommentController::class, 'store']);
 Route::get('/blogs/{blogId}/comments', [CommentController::class, 'index']);
 
-// Auth routes
-Route::middleware('throttle:5,15')->post('/auth/login', [AuthController::class, 'login']);
+// Auth routes. Each limit is named, because unnamed limits all share one counter per visitor.
+Route::middleware('throttle:5,15,login')->post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/register', fn () => response()->json(['message' => 'Registration is disabled.'], 403));
-Route::middleware('throttle:10,1')->post('/auth/refresh', [AuthController::class, 'refresh']);
-Route::post('/auth/forgot-password', [App\Http\Controllers\Api\ResetPasswordController::class, 'sendResetLinkEmail']);
-Route::post('/auth/reset-password', [App\Http\Controllers\Api\ResetPasswordController::class, 'reset']);
+Route::middleware('throttle:10,1,refresh')->post('/auth/refresh', [AuthController::class, 'refresh']);
+Route::middleware('throttle:5,15,forgot')->post('/auth/forgot-password', [App\Http\Controllers\Api\ResetPasswordController::class, 'sendResetLinkEmail']);
+Route::middleware('throttle:5,15,reset')->post('/auth/reset-password', [App\Http\Controllers\Api\ResetPasswordController::class, 'reset']);
 
 // Protected routes
 Route::middleware('auth:api')->group(function () {

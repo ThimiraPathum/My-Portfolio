@@ -1,127 +1,40 @@
-import { usePublishedBlogs } from '../hooks/usePublishedBlogs';
+import { Link, useLocation } from 'react-router-dom';
+import { FiGithub, FiLinkedin } from 'react-icons/fi';
 import Brand from './Brand';
 import { useSettings } from '../context/useSettings';
-import { FiGithub, FiLinkedin, FiMail, FiCode } from 'react-icons/fi';
-import { Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
-
-const quickLinks = [
-  { label: 'Home', route: '/', sectionId: 'home-section' },
-  { label: 'About', route: '/about', sectionId: 'about-section' },
-  { label: 'Projects', route: '/projects', sectionId: 'projects-section' },
-  { label: 'Skills', route: '/skills', sectionId: 'skills-section' },
-  { label: 'Education', route: '/experience', sectionId: 'experience-section' },
-  { label: 'Blog', route: '/blog' },
-  { label: 'Contact', route: '/contact', sectionId: 'contact-section' },
-];
+import { usePublishedBlogs } from '../hooks/usePublishedBlogs';
+import { linkTarget, siteLinks } from '../lib/siteLinks';
 
 export default function Footer() {
   const { settings } = useSettings();
+  const { pathname } = useLocation();
+  const hasPosts = usePublishedBlogs();
+  const name = settings.home_name || 'Thimira Pathum';
   const socials = [
     { icon: FiGithub, href: settings.social_github, label: 'GitHub' },
     { icon: FiLinkedin, href: settings.social_linkedin, label: 'LinkedIn' },
-    { icon: FiMail, href: settings.social_email ? 'mailto:' + settings.social_email : '', label: 'Email' },
   ].filter(social => social.href);
-  const location = useLocation();
-  const hasPosts = usePublishedBlogs();
-
-  const linkTo = (item: typeof quickLinks[0]) => location.pathname === '/' && item.sectionId
-    ? { pathname: '/', hash: `#${item.sectionId}` }
-    : item.route;
 
   return (
     <footer className="site-footer">
-      <div className="site-container pt-12 pb-6">
-
-        {/* Top — stacked on mobile, 3 cols on md+ */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 mb-10">
-
-          {/* Brand */}
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <Brand name={settings.home_name || 'Thimira Pathum'} />
-            </div>
-
-            <div className="flex items-center gap-2">
-              {socials.map(({ icon: Icon, href, label }) => (
-                <motion.a
-                  key={label}
-                  href={href}
-                  target={label === 'Email' ? undefined : '_blank'}
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors duration-200 flex-shrink-0"
-                  style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = 'var(--accent-primary)';
-                    e.currentTarget.style.borderColor = 'var(--border-hover)';
-                    e.currentTarget.style.background = 'var(--tint)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = 'var(--text-secondary)';
-                    e.currentTarget.style.borderColor = 'var(--border)';
-                    e.currentTarget.style.background = 'transparent';
-                  }}
-                >
-                  <Icon size={18} />
-                </motion.a>
-              ))}
-            </div>
-          </div>
-
-          {/* Navigation */}
-          <div>
-            <div className="mono text-xs font-semibold tracking-widest mb-4" style={{ color: 'var(--accent-primary)' }}>
-              NAVIGATION
-            </div>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
-              {quickLinks.filter(item => item.route !== '/blog' || hasPosts).map((item) => (
-                <li key={item.label}>
-                  <Link to={linkTo(item)} className="footer-link">{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Let's Connect */}
-          <div>
-            <div className="mono text-xs font-semibold tracking-widest mb-4" style={{ color: 'var(--accent-primary)' }}>
-              LET'S CONNECT
-            </div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: 'var(--success)' }} />
-              <span className="mono text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Open for internships & projects
-              </span>
-            </div>
-            <p className="text-xs leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
-              Have an idea or opportunity? I'd love to hear from you.
-            </p>
-            {settings.social_email
-              ? <a href={`mailto:${settings.social_email}`} className="btn-primary inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</a>
-              : <Link to="/contact" className="btn-primary inline-flex min-h-11 items-center rounded-lg px-5 text-sm">Say Hello →</Link>}
+      <div className="wrap pt-12 pb-8">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <Brand name={name} />
+          <nav aria-label="Footer" className="-mx-2 flex flex-wrap text-[0.9375rem]">
+            {siteLinks.filter(link => link.route !== '/blog' || hasPosts).map(link => (
+              <Link key={link.route} to={linkTarget(link, pathname)} className="quiet-link inline-flex min-h-11 items-center px-2 sm:px-3">{link.label}</Link>
+            ))}
+          </nav>
+        </div>
+        <div className="mt-8 flex flex-col-reverse gap-5 border-t border-gold/40 pt-6 text-sm text-soft sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {name}</p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {settings.social_email && <a href={`mailto:${settings.social_email}`} className="mr-2 inline-flex min-h-11 items-center text-gold-text hover:underline hover:underline-offset-4">{settings.social_email}</a>}
+            {socials.map(({ icon: Icon, href, label }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="inline-flex h-11 w-11 items-center justify-center text-soft hover:text-gold-text"><Icon size={19} /></a>
+            ))}
           </div>
         </div>
-
-        {/* Divider */}
-        <div
-          className="h-px w-full mb-5"
-          style={{ background: 'var(--border)' }}
-        />
-
-        {/* Bottom bar — stacked center on mobile */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-          <div className="flex items-center gap-1.5">
-            <FiCode size={11} style={{ color: 'var(--accent-primary)' }} />
-            <span className="mono text-xs" style={{ color: 'var(--text-secondary)' }}>
-              © {new Date().getFullYear()} {settings.home_name || 'Thimira Pathum'}. All rights reserved.
-            </span>
-          </div>
-
-        </div>
-
       </div>
     </footer>
   );

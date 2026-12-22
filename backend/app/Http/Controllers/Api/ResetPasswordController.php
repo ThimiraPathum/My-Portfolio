@@ -18,13 +18,15 @@ class ResetPasswordController extends Controller
     {
         $request->validate(['email' => 'required|email']);
 
-        $status = Password::broker()->sendResetLink(
-            $request->only('email')
-        );
+        // The log and array mailers accept a message and never deliver it.
+        if (app()->isProduction() && in_array(config('mail.default'), ['log', 'array'], true)) {
+            return response()->json(['message' => 'Password reset email is not set up on this server yet.'], 503);
+        }
 
-        return $status === Password::RESET_LINK_SENT
-                    ? response()->json(['message' => __($status)])
-                    : response()->json(['email' => __($status)], 400);
+        Password::broker()->sendResetLink($request->only('email'));
+
+        // The same answer either way, so this cannot be used to find out who has an account.
+        return response()->json(['message' => 'If that address belongs to an admin, a reset link is on its way.']);
     }
 
     /**

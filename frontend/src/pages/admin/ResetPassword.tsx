@@ -56,13 +56,13 @@ export default function ResetPassword() {
   if (success) {
     return (
       <main className="min-h-screen flex items-center justify-center px-4 sm:px-6" style={{ background: 'var(--bg-primary)' }}>
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md text-center glass p-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-6 mx-auto" style={{ background: 'rgba(107, 165, 118, 0.1)' }}>
+        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-lg border border-line bg-card p-8 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-6 mx-auto" style={{ background: 'var(--tint-strong)' }}>
             <FiCheckCircle style={{ color: 'var(--success)' }} size={32} />
           </div>
-          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>Password Reset Successful</h2>
+          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>Password Reset Successful</h2>
           <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>Your password has been successfully updated. You can now log in using your new password.</p>
-          <NavLink to="/admin/login" className="btn-primary w-full py-3.5 rounded-lg text-sm font-semibold inline-block">
+          <NavLink to="/admin/login" className="btn-primary w-full">
             Proceed to Login
           </NavLink>
         </motion.div>
@@ -74,32 +74,33 @@ export default function ResetPassword() {
     <main className="min-h-screen flex items-center justify-center px-4 sm:px-6" style={{ background: 'var(--bg-primary)' }}>
 
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.35 }}
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4"
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-lg mb-4"
             style={{ background: 'var(--tint-strong)', border: '1px solid var(--border)' }}>
             <FiLock style={{ color: 'var(--accent-secondary)' }} size={24} />
           </div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>Create New Password</h1>
-          <p className="text-sm mt-1 mono" style={{ color: 'var(--text-secondary)' }}>{email}</p>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Create New Password</h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>{email}</p>
         </div>
 
-        <div className="glass p-6 sm:p-8">
+        <div className="rounded-lg border border-line bg-card p-6 sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs mono mb-1.5" style={{ color: 'var(--text-secondary)' }}>New Password</label>
+              <label htmlFor="new-password" className="block text-sm font-semibold mb-1.5">New Password</label>
               <div className="relative">
                 <FiLock className="absolute left-3.5 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--text-secondary)' }} />
                 <input
                   type="password"
+                  id="new-password"
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+                  className="field pl-10"
                   placeholder="Minimum 8 characters"
                   autoFocus
                 />
@@ -107,15 +108,16 @@ export default function ResetPassword() {
             </div>
 
             <div>
-              <label className="block text-xs mono mb-1.5" style={{ color: 'var(--text-secondary)' }}>Confirm New Password</label>
+              <label htmlFor="confirm-password" className="block text-sm font-semibold mb-1.5">Confirm New Password</label>
               <div className="relative">
                 <FiLock className="absolute left-3.5 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--text-secondary)' }} />
                 <input
                   type="password"
+                  id="confirm-password"
+                  autoComplete="new-password"
                   value={passwordConfirm}
                   onChange={(e) => setPasswordConfirm(e.target.value)}
-                  className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-all"
-                  style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+                  className="field pl-10"
                   placeholder="Repeat new password"
                 />
               </div>
@@ -124,7 +126,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full py-3.5 rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="btn-primary w-full"
             >
               {loading ? 'Resetting...' : 'Reset Password'}
             </button>

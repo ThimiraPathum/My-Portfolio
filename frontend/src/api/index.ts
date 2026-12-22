@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { Blog, DerivedSkill, Experience, Project } from './types';
 
 const rawApiUrl = import.meta.env.VITE_API_URL || '/api';
 
@@ -113,6 +114,13 @@ api.interceptors.response.use(
   }
 );
 
+// A list endpoint must answer with a list; anything else is a failure, not an empty page.
+const getList = async <T>(url: string) => {
+  const response = await api.get<T[]>(url);
+  if (!Array.isArray(response.data)) throw new Error(`Unexpected response from ${url}`);
+  return response;
+};
+
 // Auth
 export const login  = (email: string, password: string) => api.post('auth/login', { email, password });
 export const logout = () => api.post('auth/logout');
@@ -121,21 +129,21 @@ export const forgotPassword = (email: string) => api.post('auth/forgot-password'
 export const resetPassword = (data: object) => api.post('auth/reset-password', data);
 
 // Projects
-export const getProjects   = () => api.get('projects');
-export const getProject    = (id: string | number) => api.get(`projects/${id}`);
+export const getProjects   = () => getList<Project>('projects');
+export const getProject    = (id: string | number) => api.get<Project>(`projects/${id}`);
 export const createProject = (data: object) => api.post('projects', data);
 export const updateProject = (id: number, data: object) => api.put(`projects/${id}`, data);
 export const deleteProject = (id: number) => api.delete(`projects/${id}`);
 
 // Skills
 export const getSkills        = () => api.get('skills');
-export const getDerivedSkills = () => api.get('skills/derived');
+export const getDerivedSkills = () => getList<DerivedSkill>('skills/derived');
 export const createSkill      = (data: object) => api.post('skills', data);
 export const updateSkill      = (id: number, data: object) => api.put(`skills/${id}`, data);
 export const deleteSkill      = (id: number) => api.delete(`skills/${id}`);
 
 // Experiences
-export const getExperiences   = () => api.get('experiences');
+export const getExperiences   = () => getList<Experience>('experiences');
 export const createExperience = (data: object) => api.post('experiences', data);
 export const updateExperience = (id: number, data: object) => api.put(`experiences/${id}`, data);
 export const deleteExperience = (id: number) => api.delete(`experiences/${id}`);
@@ -151,8 +159,8 @@ export const getSettings = () => api.get('settings');
 export const updateSettings = (settings: Record<string, string>) => api.post('settings', { settings });
 
 // --- Blogs ---
-export const getBlogs = () => api.get('blogs');
-export const getBlog = (slug: string) => api.get(`blogs/${slug}`);
+export const getBlogs = () => getList<Blog>('blogs');
+export const getBlog = (slug: string) => api.get<Blog>(`blogs/${slug}`);
 export const getAdminBlogs = () => api.get('admin/blogs');
 export const createBlog = (data: object) => api.post('blogs', data);
 export const updateBlog = (id: number, data: object) => api.put(`blogs/${id}`, data);

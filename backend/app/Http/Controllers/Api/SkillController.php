@@ -30,7 +30,13 @@ class SkillController extends Controller
     public function update(Request $request, $id)
     {
         $skill = Skill::findOrFail($id);
-        $skill->update($request->all());
+        $skill->update($request->validate([
+            'name'     => 'sometimes|required|string|max:100',
+            'category' => 'sometimes|required|string|max:100',
+            'level'    => 'sometimes|integer|min:0|max:100',
+            'icon'     => 'nullable|string',
+            'order'    => 'sometimes|integer',
+        ]));
         return response()->json($skill);
     }
 

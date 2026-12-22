@@ -13,7 +13,7 @@ class CommentController extends Controller
         \App\Models\Blog::where('status', 'published')->where('coming_soon', false)->findOrFail($blogId);
         $validated = $request->validate([
             'name'    => 'required|string|max:100',
-            'email'   => 'required|email',
+            'email'   => 'required|email|max:255',
             'body'    => 'required|string|max:2000',
         ]);
 

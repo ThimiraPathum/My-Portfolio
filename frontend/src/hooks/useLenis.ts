@@ -1,52 +1,63 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 
-let lenisInstance: Lenis | null = null;
+const SCROLL_SECONDS = 0.8;
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
+let lenis: Lenis | null = null;
+let autoScrollUntil = 0;
+const listeners = new Set<(sectionId: string) => void>();
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Smooths the mouse wheel only. Touch screens scroll natively, which is already
+ * smooth and costs a phone nothing, and so does anyone who asked for less motion.
+ */
 export function useLenis() {
   useEffect(() => {
-    // Without Lenis the helpers below fall back to native scrolling.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Apple-like easeOutExpo
-      smoothWheel: true,
-    });
+    if (prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
+    const instance = new Lenis({ lerp: 0.14, autoRaf: true });
+    lenis = instance;
+    return () => { instance.destroy(); lenis = null; };
+  }, []);
 
-    lenisInstance = lenis;
-
-    let rafId: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      lenis.destroy();
-      lenisInstance = null;
-      cancelAnimationFrame(rafId);
-    };
+  // The visitor always wins: touching the page ends any scroll we started.
+  useEffect(() => {
+    const stop = () => { autoScrollUntil = 0; };
+    window.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('touchstart', stop, { passive: true });
+    return () => { window.removeEventListener('wheel', stop); window.removeEventListener('touchstart', stop); };
   }, []);
 }
 
-// Call this from anywhere to smooth-scroll to an element via Lenis
-export function scrollToElement(el: HTMLElement, offset = -64, immediate = false) {
-  if (lenisInstance) {
-    lenisInstance.resize();
-    lenisInstance.scrollTo(el, { offset, duration: 0.6, force: true, immediate });
+/** True while a clicked link is still travelling, so passing sections are not highlighted. */
+export const isAutoScrolling = () => performance.now() < autoScrollUntil;
+
+export function onSectionScroll(listener: (sectionId: string) => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function scrollToSection(element: HTMLElement, instant = false) {
+  const jump = instant || prefersReducedMotion();
+  const top = Math.max(0, element.getBoundingClientRect().top + window.scrollY - 64);
+  autoScrollUntil = jump ? 0 : performance.now() + SCROLL_SECONDS * 1000 + 150;
+  listeners.forEach(listener => listener(element.id));
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(top, { duration: SCROLL_SECONDS, easing: easeOut, force: true, immediate: jump });
   } else {
-    const y = el.getBoundingClientRect().top + window.scrollY + offset;
-    window.scrollTo({ top: y, behavior: immediate ? 'instant' : 'smooth' });
+    window.scrollTo({ top, behavior: jump ? 'instant' : 'smooth' });
   }
 }
 
-// Instantly jump to top — bypasses Lenis animation (for route changes)
-export function scrollToTop() {
-  if (lenisInstance) {
-    lenisInstance.scrollTo(0, { immediate: true });
+export function jumpTo(top: number) {
+  autoScrollUntil = 0;
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(top, { immediate: true, force: true });
   } else {
-    window.scrollTo({ top: 0, left: 0 });
+    window.scrollTo({ top, behavior: 'instant' });
   }
 }

@@ -1,17 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
 
-Route::get('/', function () {
-    return 'Hello World';
-});
-
-// Keep root live
-Route::get('/', function () {
-    return 'Hello world';
-});
-
-Route::any('/{any}', function () {
-    return 'Hello world';
-})->where('any', '.*');
+// The site itself is a separate frontend. This only shows that the backend is up;
+// every other unknown address is a real 404.
+Route::get('/', fn () => 'Portfolio API');

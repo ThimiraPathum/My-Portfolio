@@ -1,192 +1,99 @@
-import ResumeLink from './ResumeLink';
-import { usePublishedBlogs } from '../hooks/usePublishedBlogs';
-import Brand from './Brand';
-import { useSettings } from '../context/useSettings';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiMenu, FiX } from 'react-icons/fi';
-
-interface NavItem {
-  key: string;
-  label: string;
-  sectionId?: string;
-  route: string;
-}
-
-const navItems: NavItem[] = [
-  { key: 'home', label: 'Home', route: '/', sectionId: 'home-section' },
-  { key: 'projects', label: 'Projects', route: '/projects', sectionId: 'projects-section' },
-  { key: 'about', label: 'About', route: '/about', sectionId: 'about-section' },
-  { key: 'skills', label: 'Skills', route: '/skills', sectionId: 'skills-section' },
-  { key: 'experience', label: 'Education', route: '/experience', sectionId: 'experience-section' },
-  { key: 'blog', label: 'Blog', route: '/blog' },
-  { key: 'contact', label: 'Contact', route: '/contact', sectionId: 'contact-section' },
-];
+import Brand from './Brand';
+import ResumeLink from './ResumeLink';
+import { useSettings } from '../context/useSettings';
+import { useActiveSection } from '../hooks/useActiveSection';
+import { usePublishedBlogs } from '../hooks/usePublishedBlogs';
+import { linkTarget, siteLinks, type SiteLink } from '../lib/siteLinks';
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuLocation, setMenuLocation] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<string>('home-section');
-  const location = useLocation();
-  const { settings, isLoading } = useSettings();
+  const { pathname, key } = useLocation();
+  const { settings } = useSettings();
+  const onHome = pathname === '/';
+  const activeSection = useActiveSection(onHome);
   const hasPosts = usePublishedBlogs();
-  const visibleItems = navItems.filter(item => item.key !== 'blog' || hasPosts);
-  const menuOpen = menuLocation === location.key;
-  const setMenuOpen = (open: boolean) => setMenuLocation(open ? location.key : null);
+  const links = siteLinks.filter(link => link.route !== '/blog' || hasPosts);
 
-  // Scroll glass-morphism toggle
+  const [raised, setRaised] = useState(() => window.scrollY > 8);
+  // Tied to the current page, so following any link closes the menu.
+  const [menuKey, setMenuKey] = useState<string | null>(null);
+  const menuOpen = menuKey === key;
+  const toggle = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
+    const update = () => setRaised(window.scrollY > 8);
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, []);
 
-  // Attach after the settings-dependent homepage has mounted.
   useEffect(() => {
-    if (location.pathname !== '/' || isLoading) return;
-    const elements = navItems.flatMap(item => {
-      const element = item.sectionId && document.getElementById(item.sectionId);
-      return element ? [element] : [];
-    });
-    const updateActive = () => {
-      const current = elements.filter(element => element.getBoundingClientRect().top <= 160).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).at(-1);
-      setActiveSection(current?.id ?? 'home-section');
+    if (!menuOpen) return;
+    const close = () => setMenuKey(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      close();
+      toggle.current?.focus();
     };
-    const frame = requestAnimationFrame(updateActive);
-    window.addEventListener('scroll', updateActive, { passive: true });
-    window.addEventListener('resize', updateActive);
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const root = document.documentElement;
+    root.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', close);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', updateActive);
-      window.removeEventListener('resize', updateActive);
+      root.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', close);
     };
-  }, [location.pathname, isLoading]);
+  }, [menuOpen]);
 
-  // On the homepage, links scroll to their section; elsewhere they open the page.
-  const linkTo = (item: NavItem) => location.pathname === '/' && item.sectionId
-    ? { pathname: '/', hash: `#${item.sectionId}` }
-    : item.route;
-
-  const isItemActive = (item: NavItem) => {
-    if (location.pathname === '/' && item.sectionId) {
-      return activeSection === item.sectionId;
-    }
-    if (item.key === 'projects' && location.pathname.startsWith('/project/')) return true;
-    return item.route === location.pathname ||
-      (item.route !== '/' && location.pathname.startsWith(`${item.route}/`));
+  const current = (link: SiteLink) => {
+    if (onHome) return link.sectionId === activeSection ? 'true' as const : undefined;
+    if (link.route === pathname) return 'page' as const;
+    const inside = link.route === '/projects' ? pathname.startsWith('/project/') : link.route !== '/' && pathname.startsWith(`${link.route}/`);
+    return inside ? 'true' as const : undefined;
   };
 
   return (
-    <motion.nav
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-[var(--bg-primary)] border-b border-[var(--border)]' : 'border-b border-transparent bg-[var(--bg-primary)]'
-      }`}
-    >
-      <div className="site-container h-16 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link
-          to={linkTo(navItems[0])}
-          onClick={() => setMenuOpen(false)}
-          className="flex min-w-0 items-center rounded-xl mr-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
-        >
-          <Brand name={settings.home_name || 'Thimira Pathum'} />
-        </Link>
+    <header className="fixed inset-x-0 top-0 z-50">
+      <nav aria-label="Main" className="site-nav" data-raised={raised || menuOpen}>
+        <div className="wrap flex h-16 items-center justify-between gap-4">
+          <Link to={linkTarget(siteLinks[0], pathname)} onClick={() => setMenuKey(null)} className="flex min-w-0 items-center">
+            <Brand name={settings.home_name || 'Thimira Pathum'} />
+          </Link>
 
-        {/* Desktop Sticky Nav Links */}
-        <div className="hidden xl:flex items-center gap-1">
-          {visibleItems.map((item) => {
-            const isActive = isItemActive(item);
-            return (
-              <Link
-                key={item.key}
-                to={linkTo(item)}
-                aria-current={isActive ? 'page' : undefined}
-                className="nav-link relative inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium transition-colors duration-200"
-                style={{
-                  color: isActive ? 'var(--accent-primary)' : 'var(--nav-text)',
-                  fontWeight: isActive ? 600 : 500,
-                }}
-              >
-                {item.label}
+          <div className="hidden items-center lg:flex">
+            {links.map(link => (
+              <Link key={link.route} to={linkTarget(link, pathname)} aria-current={current(link)} className="nav-link">{link.label}</Link>
+            ))}
+            <ResumeLink label="CV" className="nav-link ml-3 gap-2 border-l border-line pl-6" />
+          </div>
 
-                {/* Sliding Animated Indicator */}
-                {isActive && (
-                  <motion.div
-                    layoutId="nav-indicator"
-                    className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full"
-                    style={{
-                      background: 'var(--accent-secondary)',
-                    }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 380,
-                      damping: 30,
-                    }}
-                  />
-                )}
-              </Link>
-            );
-          })}
-          <ResumeLink compact />
-        </div>
-
-        {/* Mobile Hamburger Toggle */}
-        <div className="flex items-center gap-3 xl:hidden">
-          <button
-            className="icon-button"
-            style={{ color: 'var(--nav-text)' }}
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-          >
-            {menuOpen ? <FiX size={22} /> : <FiMenu size={22} />}
+          <button ref={toggle} type="button" className="icon-button -mr-2.5 lg:hidden" onClick={() => setMenuKey(menuOpen ? null : key)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-navigation">
+            {menuOpen ? <FiX size={23} /> : <FiMenu size={23} />}
           </button>
         </div>
-      </div>
+      </nav>
 
-      {/* Mobile Menu Dropdown */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            id="mobile-navigation"
-            className="xl:hidden border-b border-[var(--border)]"
-            style={{
-              backgroundColor: 'var(--bg-primary)',
-            }}
-          >
-            <div className="site-container py-4 flex flex-col gap-1">
-              {visibleItems.map((item) => {
-                const isActive = isItemActive(item);
-                return (
-                  <Link
-                    key={item.key}
-                    to={linkTo(item)}
-                    onClick={() => setMenuOpen(false)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className="nav-link flex min-h-11 items-center px-4 py-3 rounded-lg text-sm font-medium transition-colors"
-                    style={{
-                      color: isActive ? 'var(--accent-primary)' : 'var(--nav-text)',
-                      backgroundColor: isActive ? 'var(--tint-strong)' : 'transparent',
-                      fontWeight: isActive ? 600 : 500,
-                    }}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <ResumeLink compact />
+          <motion.div key="menu" className="absolute inset-x-0 top-16 lg:hidden"
+            initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: 'easeOut' }}>
+            <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-x-0 top-0 h-dvh cursor-default bg-charcoal-deep/30" onClick={() => setMenuKey(null)} />
+            <div id="mobile-navigation" className="menu-panel relative" data-lenis-prevent>
+              <div className="wrap pb-6">
+                {links.map(link => (
+                  <Link key={link.route} to={linkTarget(link, pathname)} onClick={() => setMenuKey(null)} aria-current={current(link)} className="menu-link">{link.label}</Link>
+                ))}
+                <ResumeLink className="btn-outline mt-6 w-full" />
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </header>
   );
 }
