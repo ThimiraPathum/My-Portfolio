@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Blog;
+use App\Services\BlogAgent\ArticleRenderer;
 use App\Services\BlogAgent\Prompts;
 use App\Services\BlogAgent\QualityGate;
 use App\Services\BlogAgent\TopicSelector;
@@ -127,7 +128,7 @@ class BlogAgentQualityTest extends TestCase
         }
         $p = app(Prompts::class);
         $this->assertStringContainsString('spoiler-free', $p->for('draft', 'film_tv'));
-        $this->assertStringContainsString('mathematical intuition', $p->for('draft', 'ai_ml'));
+        $this->assertStringContainsString('worked, explicitly illustrative example', $p->for('draft', 'ai_ml'));
         $this->assertStringContainsString('recovery path', $p->for('draft', 'cybersecurity'));
     }
 
@@ -139,5 +140,44 @@ class BlogAgentQualityTest extends TestCase
         $old = $selector->select('Upcoming games in 2021');
         $this->assertTrue($old['time_sensitive']);
         $this->assertTrue((bool) $old['outdated']);
+    }
+
+    public function test_outline_like_articles_and_collapsed_checklists_are_rejected(): void
+    {
+        $f = F::example();
+        $draft = $f['draft'];
+        $draft['blocks'] = [];
+        foreach (['Problem', 'Definition', 'Workflow', 'Checklist', 'Conclusion'] as $heading) {
+            $block = $f['draft']['blocks'][0];
+            $block['heading'] = $heading;
+            $block['text'] = $heading.' is briefly introduced here, without developing the reasoning or explaining a concrete example for the reader.';
+            $draft['blocks'][] = $block;
+        }
+        $this->assertContains('article_outline_only', app(QualityGate::class)->validate($draft, $f['sources'], $f['topic'])['issues']);
+        $f['draft']['blocks'][0]['text'] = '1. Keep a final test set untouched. 2. Fit the transformations on training data. 3. Evaluate the selected model afterward.';
+        $this->assertContains('markdown_collapsed_list', app(QualityGate::class)->validate($f['draft'], $f['sources'], $f['topic'])['issues']);
+        $f['draft']['blocks'][0]['text'] = "1. Keep a final test set untouched.\n2. Fit transformations on training data.\n3. Evaluate the selected model afterward.";
+        $this->assertNotContains('markdown_collapsed_list', app(QualityGate::class)->validate($f['draft'], $f['sources'], $f['topic'])['issues']);
+    }
+
+    public function test_preprocessing_mismatch_cannot_be_labelled_as_leakage(): void
+    {
+        $f = F::example();
+        $f['draft']['blocks'][0]['heading'] = 'Common leakage scenario: inconsistent preprocessing';
+        $this->assertContains('block_0_preprocessing_leakage_conflation', app(QualityGate::class)->validate($f['draft'], $f['sources'], $f['topic'])['issues']);
+        $f['draft']['blocks'][0]['heading'] = 'Inconsistent preprocessing is not the same as leakage';
+        $this->assertNotContains('block_0_preprocessing_leakage_conflation', app(QualityGate::class)->validate($f['draft'], $f['sources'], $f['topic'])['issues']);
+    }
+
+    public function test_numbered_citations_preserve_sources_without_repetitive_source_paragraphs(): void
+    {
+        $f = F::example();
+        $f['draft']['blocks'][0]['text'] = "An explanation follows.\n\n```python\nprint('illustrative')\n```";
+        $markdown = app(ArticleRenderer::class)->markdown($f['draft'], $f['sources']);
+        $this->assertStringNotContainsString('Sources:', $markdown);
+        $this->assertStringContainsString("```\n\n[1](", $markdown);
+        $this->assertStringContainsString('## References', $markdown);
+        $this->assertStringContainsString('1. [SIMULATED source 1]('.$f['sources'][0]['url'].')', $markdown);
+        $this->assertSame(1, substr_count($markdown, '2. [SIMULATED source 2]'));
     }
 }

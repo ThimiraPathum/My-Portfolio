@@ -12,6 +12,8 @@ return [
     'request_token_budget' => (int) env('BLOG_REQUEST_TOKEN_BUDGET', 7500),
     'research_chars' => (int) env('BLOG_RESEARCH_CHARS', 6000),
     'api_attempts' => 3,
+    // Topics a scheduled run may try before giving up (hard cap 5).
+    'max_topics' => 3,
     'max_revisions' => 1,
     'max_evidence_repairs' => 1,
     'retry_delay' => 2,
@@ -19,7 +21,7 @@ return [
     'min_sources' => 2,
     'max_sources' => 4,
     'source_timeout' => 12,
-    'max_source_bytes' => 524288,
+    'max_source_bytes' => 2097152,
     'max_source_chars' => 14000,
     'fresh_days' => 30,
     'lock_store' => 'file',
@@ -27,7 +29,7 @@ return [
     'source_hosts' => [
         'man.openbsd.org', 'www.openssh.com', 'docs.docker.com', 'docs.github.com',
         'www.rfc-editor.org', 'developer.mozilla.org', 'react.dev', 'laravel.com',
-        'fastapi.tiangolo.com', 'scikit-learn.org', 'pytorch.org', 'arxiv.org',
+        'fastapi.tiangolo.com', 'scikit-learn.org', 'pytorch.org', 'docs.pytorch.org', 'arxiv.org',
         'research.google', 'www.postgresql.org', 'www.sqlite.org', 'git-scm.com',
         'docs.godotengine.org', 'godotengine.org', 'a24films.com', 'www.netflix.com',
         'www.riotgames.com', 'science.nasa.gov', 'www.esa.int', 'developer.android.com',

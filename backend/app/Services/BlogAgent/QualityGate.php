@@ -15,6 +15,7 @@ class QualityGate
         $used = [];
         $seen = [];
         $all = $draft['title']."\n".$draft['excerpt'];
+        $shortSections = 0;
         if (trim($draft['title']) === '' || mb_strlen($draft['title']) > 220 || trim($draft['excerpt']) === '' || mb_strlen($draft['excerpt']) > 600) {
             $issues[] = 'article_metadata_invalid';
         }
@@ -27,6 +28,13 @@ class QualityGate
         foreach ($draft['blocks'] as $i => $block) {
             $text = trim($block['text']);
             $all .= "\n".$block['heading']."\n".$text;
+            if ($block['heading'] !== '' && str_word_count($text) < 60) {
+                $shortSections++;
+            }
+            if ($topic['category'] === 'ai_ml' && preg_match('/leakage.*inconsistent preprocessing|inconsistent preprocessing.*leakage/i', $block['heading'])
+                && ! preg_match('/\b(not|versus|vs|different|differences?|distinctions?|distinguish\w*)\b/i', $block['heading'])) {
+                $issues[] = "block_{$i}_preprocessing_leakage_conflation";
+            }
             if (mb_strlen($text) < 40 || mb_strlen($text) > 5000 || mb_strlen($block['heading']) > 120) {
                 $issues[] = "block_{$i}_length";
             }
@@ -79,6 +87,9 @@ class QualityGate
         }
         if (mb_strlen($all) < 650) {
             $issues[] = 'article_depth';
+        }
+        if (count($draft['blocks']) >= 4 && $shortSections / count($draft['blocks']) >= 0.75 && str_word_count($all) < 450) {
+            $issues[] = 'article_outline_only';
         }
         if (preg_match('/\b(upcoming|latest|current version|next release|will be released|will launch|as of 20\d{2})\b/i', $all)) {
             $fresh = array_filter($sources, fn ($source) => ! empty($source['published_at']) &&
@@ -151,6 +162,9 @@ class QualityGate
             $issues[] = 'markdown_unclosed_fence';
         }
         $plain = implode("\n", $prose);
+        if (preg_match('/^1[.)][ \t]+.+[ \t]+2[.)][ \t]+.+[ \t]+3[.)][ \t]+/m', $plain)) {
+            $issues[] = 'markdown_collapsed_list';
+        }
         if (preg_match('/^#{1,6}\s/m', $plain) || preg_match('/<\/?[a-z][^>]*>|\[[^\]]*\]\s*\(/i', $plain)) {
             $issues[] = 'markdown_invalid';
         }

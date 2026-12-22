@@ -67,7 +67,7 @@ class BlogAgentTest extends TestCase
         $this->assertSame('draft', $blog->status);
         $this->assertFalse($blog->coming_soon);
         $this->assertNull($blog->published_at);
-        $this->assertStringContainsString('[S1]', $blog->content);
+        $this->assertStringContainsString('[1](', $blog->content);
         $this->assertStringNotContainsString('picsum', $blog->cover_image);
         Storage::disk('blog_research')->assertExists($result['report']);
         $this->getJson('/api/blogs/'.$blog->slug)->assertNotFound();

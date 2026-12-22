@@ -47,6 +47,7 @@ class GroqClient
                 $schema = Schemas::draftReferences();
             }
         }
+        $data = $this->providerContext($data);
         $strict = in_array($model, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], true);
         $payload = [
             'model' => $model,
@@ -63,9 +64,11 @@ class GroqClient
         if ($strict) {
             $payload['reasoning_effort'] = 'low';
         }
-        // A conservative English/code heuristic, not an exact provider tokenizer.
+        // A conservative heuristic, not an exact provider tokenizer: English prose
+        // and code measure about 4.9-5.5 bytes per o200k token. Dividing by 3 made
+        // full-length articles too large for their own review and revision.
         // Do not silently drop parts of an article to make its review fit.
-        $estimatedInput = (int) ceil(strlen(json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) / 3);
+        $estimatedInput = (int) ceil(strlen(json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) / 4);
         $available = min(32000, max(2000, (int) config('blog_agent.request_token_budget'))) - $estimatedInput;
         if ($available < 1000) {
             throw new AgentException('api_context_budget_exceeded');
@@ -119,10 +122,15 @@ class GroqClient
                     401 => 'api_key_invalid_or_revoked',
                     403 => 'api_access_denied',
                     404 => 'api_model_unavailable',
+                    413 => 'api_request_exceeds_token_limit',
                     default => 'api_request_rejected',
                 };
                 if (in_array($response->json('error.code'), ['model_decommissioned', 'model_not_found'], true)) {
                     $reason = 'api_model_unavailable';
+                }
+                // The model produced output that failed the provider's strict schema.
+                if ($response->json('error.code') === 'json_validate_failed') {
+                    $reason = 'api_invalid_json';
                 }
                 throw new AgentException($reason, diagnostics: $details);
             }
@@ -148,6 +156,20 @@ class GroqClient
             return $stage === 'draft' ? (new EvidenceCatalog)->resolve($result, $catalog) : $result;
         }
         throw new AgentException('api_unavailable');
+    }
+
+    /** Hashes, offsets and catalogue bookkeeping cost tokens but tell the model nothing. */
+    private function providerContext(array $data): array
+    {
+        if (isset($data['topic'])) {
+            $data['topic'] = array_intersect_key($data['topic'], array_flip(['title', 'category', 'time_sensitive']));
+        }
+        if (isset($data['sources'])) {
+            $data['sources'] = array_map(fn ($source) => array_intersect_key($source,
+                array_flip(['id', 'title', 'url', 'published_at', 'text', 'passages'])), $data['sources']);
+        }
+
+        return $data;
     }
 
     private function pause(int $attempt, int $minimum = 0, ?string $stage = null): void

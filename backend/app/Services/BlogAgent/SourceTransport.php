@@ -10,7 +10,7 @@ class SourceTransport
         if (! extension_loaded('curl')) {
             throw new AgentException('source_curl_required');
         }
-        $limit = min(1048576, max(1024, (int) config('blog_agent.max_source_bytes')));
+        $limit = min(2097152, max(1024, (int) config('blog_agent.max_source_bytes')));
         $body = '';
         $tooLarge = false;
         $handle = curl_init($url);
@@ -24,7 +24,8 @@ class SourceTransport
             CURLOPT_TIMEOUT => min(20, max(1, (int) config('blog_agent.source_timeout'))),
             CURLOPT_RESOLVE => [$host.':443:'.(str_contains($ip, ':') ? '['.$ip.']' : $ip)],
             CURLOPT_USERAGENT => 'PortfolioResearchBot/2.0 (limited editorial research)',
-            CURLOPT_HTTPHEADER => ['Accept: text/html, text/plain;q=0.9'],
+            // docs.docker.com answers a text/plain preference with Markdown.
+            CURLOPT_HTTPHEADER => ['Accept: text/html'],
             CURLOPT_ENCODING => '',
             // The callback sees decompressed bytes, including chunked responses.
             CURLOPT_WRITEFUNCTION => function ($curl, string $chunk) use (&$body, &$tooLarge, $limit): int {

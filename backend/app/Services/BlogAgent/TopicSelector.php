@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class TopicSelector
 {
-    public function select(?string $manual, array $sources = []): array
+    public function select(?string $manual, array $sources = [], array $exclude = []): array
     {
         $catalogue = config('blog_agent.topics');
         if ($manual === null && $sources) {
@@ -18,10 +18,13 @@ class TopicSelector
             if ($this->normalize($title) === '' || mb_strlen($title) > 220) {
                 throw new AgentException('topic_invalid');
             }
-            $match = collect($catalogue)->first(fn ($entry) => collect($entry['keywords'])->contains(fn ($keyword) => str_contains(strtolower($title), $keyword)));
+            // The most specific keyword wins: "docker compose" before "docker".
+            $match = collect($catalogue)
+                ->map(fn ($entry) => $entry + ['match' => collect($entry['keywords'])->filter(fn ($keyword) => str_contains(strtolower($title), $keyword))->max(fn ($keyword) => strlen($keyword)) ?? 0])
+                ->filter(fn ($entry) => $entry['match'] > 0)->sortByDesc('match')->first();
             $topic = ['title' => $title, 'category' => $match['category'] ?? $this->category($title), 'sources' => $sources ?: ($match['sources'] ?? [])];
         } else {
-            $topic = collect($catalogue)->shuffle()->first(fn ($entry) => ! $this->duplicate($entry['title']));
+            $topic = collect($catalogue)->shuffle()->first(fn ($entry) => ! in_array($entry['title'], $exclude, true) && ! $this->duplicate($entry['title']));
             if (! $topic) {
                 throw new AgentException('topics_exhausted');
             }
@@ -34,6 +37,12 @@ class TopicSelector
         $topic['outdated'] = preg_match_all('/\b20\d{2}\b/', $topic['title'], $years) && min($years[0]) < (int) date('Y');
 
         return $topic;
+    }
+
+    /** Catalogue titles that have not been drafted or published yet. */
+    public function remaining(): array
+    {
+        return array_values(array_filter(config('blog_agent.topics'), fn ($entry) => ! $this->duplicate($entry['title'])));
     }
 
     public function duplicate(string $title, ?string $key = null): bool

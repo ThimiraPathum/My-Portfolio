@@ -63,6 +63,7 @@ class BlogAgentResearchTest extends TestCase
     #[DataProvider('invalidBodies')]
     public function test_oversize_unsupported_or_empty_sources_are_rejected(string $type, string $body, string $reason): void
     {
+        config(['blog_agent.max_source_bytes' => 524288]);
         $dns = $this->mock(PublicDns::class, fn ($m) => $m->shouldReceive('pin')->andReturn('93.184.216.34'));
         $transport = $this->mock(SourceTransport::class, fn ($m) => $m->shouldReceive('get')->andReturn(['type' => $type, 'body' => $body]));
         $this->expectExceptionMessage($reason);
@@ -93,5 +94,32 @@ class BlogAgentResearchTest extends TestCase
         $fetcher = $this->mock(SafeSourceFetcher::class, fn ($m) => $m->shouldReceive('fetch')->andReturn($source));
         $this->expectExceptionMessage('research_insufficient_sources');
         (new ResearchService($fetcher))->collect(['sources' => ['https://man.openbsd.org/a', 'https://man.openbsd.org/b'], 'time_sensitive' => false, 'outdated' => false]);
+    }
+
+    public function test_research_selects_a_relevant_contiguous_window_within_the_same_budget(): void
+    {
+        config(['blog_agent.research_chars' => 1000]);
+        $sources = F::example()['sources'];
+        foreach ($sources as &$source) {
+            $source['text'] = str_repeat('An unrelated introduction occupies this space. ', 40)
+                .str_repeat('Data leakage and pipelines require preprocessing inside training folds. ', 8).$source['id'];
+            $source['sha256'] = hash('sha256', $source['text']);
+        }
+        unset($source);
+        $fetcher = $this->mock(SafeSourceFetcher::class, function ($m) use ($sources) {
+            foreach ($sources as $source) {
+                $m->shouldReceive('fetch')->with($source['url'])->andReturn($source);
+            }
+        });
+        $result = (new ResearchService($fetcher))->collect(['title' => 'Data leakage in preprocessing pipelines',
+            'sources' => array_column($sources, 'url'), 'time_sensitive' => false, 'outdated' => false]);
+        foreach ($result as $i => $source) {
+            $this->assertLessThanOrEqual(500, mb_strlen($source['text']));
+            $this->assertGreaterThan(0, $source['excerpt_offset']);
+            $this->assertStringContainsString('Data leakage', $source['text']);
+            $this->assertSame($source['text'], mb_substr($sources[$i]['text'], $source['excerpt_offset'], mb_strlen($source['text'])));
+            $this->assertSame($sources[$i]['sha256'], $source['document_sha256']);
+            $this->assertSame(hash('sha256', $source['text']), $source['sha256']);
+        }
     }
 }

@@ -27,16 +27,26 @@ Separately, the reported production failure occurred **before** an API call: the
 
 The tests prove that failed checks block publication; they do not measure the accuracy of a live model's judgements. Numeric checking and dangerous-command patterns are intentionally conservative and cannot cover every hazard. Human review is essential for security advice, production credits and any disputed or consequential factual assertion. Keep auto-publishing off until representative **live** research/draft/review runs have been manually audited.
 
-Catalogue coverage is deliberately limited. Some pages redirect, exceed the byte cap, block automation or expose insufficient text. The command then rejects the topic; it does not silently use memory. Supply a final approved URL or improve the catalogue in code. It does not automatically try many replacement topics in one run. Topic similarity is heuristic; substantially different titles about the same subject can evade it. No automatic rewrite of the three older problematic articles is performed.
+Catalogue coverage is deliberately limited. Some pages redirect, exceed the byte cap, block automation or expose insufficient text. The command then rejects the topic; it does not silently use memory. Supply a final approved URL or improve the catalogue in code. A scheduled run then tries up to `max_topics` (3) different topics and logs what it skipped; a manual `--topic` is never replaced. Credential, quota and provider failures stop the run at once. Topic similarity is heuristic; substantially different titles about the same subject can evade it. No automatic rewrite of the three older problematic articles is performed.
+
+## Article depth and presentation
+
+New drafts should read as connected articles with an unheaded introduction, a few developed sections, an explained example where useful, limitations and a practical takeaway. The AI/ML prompt suggests roughly 550-850 useful words when the evidence supports it; this is not a universal hard word count. A deterministic heuristic rejects four-or-more-block outlines when at least three quarters are short headed sections and the article is under 450 words. It also catches collapsed `1. ... 2. ... 3. ...` lists and the specific misleading heading that labels inconsistent preprocessing as leakage. These checks do not establish general factual correctness.
+
+Research retains the same character budget, but chooses a single contiguous window with stronger topic-term coverage rather than always taking the start of a page. The window offset, excerpt hash and original extracted-document hash are retained. Selection is heuristic and can still omit useful context; no extra source request or model call is added.
+
+Generated Markdown uses numbered inline citations and a single References list. Public article pages use a separate reading style, larger section headings, an excerpt and reading time. Compact Markdown in project/admin views retains its existing scale. Existing database content is not rewritten by deployment.
+
+The reviewed replacement body for post #62 is [`editorial/cross-validation-revised.md`](editorial/cross-validation-revised.md), prepared from the supplied post and the linked scikit-learn docs. It is about 705 whitespace-delimited words including code and references. Its illustrative Python example was executed locally with scikit-learn 1.9.1; no performance result is presented as a benchmark. To use it, replace the body of the existing post in Admin → Blog Posts after reviewing the file. It has no duplicate article title. The file is not an automatically generated or automatically published post.
 
 ## Retrieval and API security
 
 - Exact trusted-host allowlist in `config/blog_agent.php`; HTTPS port 443 only. Reject credentials, query strings, fragments, other protocols, non-approved domains and IP URLs before network access.
 - Resolve DNS and reject private/reserved/mixed-address responses. Pin the validated address with `CURLOPT_RESOLVE` on a new cURL handle. Disable proxies and all redirects. A redirect must be reviewed as a separate candidate URL; it is not followed automatically.
-- Verify TLS against the normal CA trust store. Five-second connect timeout, twelve-second source timeout, and a 512 KiB limit enforced on decompressed chunks. Extract at most 14,000 characters per source. Never execute page scripts or load XML network entities.
+- Verify TLS against the normal CA trust store. Five-second connect timeout, twelve-second source timeout, and a 2 MiB limit enforced on decompressed chunks. Extract at most 14,000 characters per source. Never execute page scripts or load XML network entities.
 - Research requests carry no API credentials. Source and draft data are explicitly untrusted in model prompts. The API client only sends its bearer key to the configured approved Groq/OpenAI endpoint, with redirects disabled.
 - Three attempts maximum for connection failures, 429s and 5xx responses. Backoff respects `Retry-After` and token-reset headers; a 429 without either waits 60 seconds. Successful responses also pace the next stage when its estimated token need exceeds the reported remainder. Waits longer than 60 seconds abort for a later run. Exhausted request quota stops without retrying. Auth/model/JSON/truncation errors fail immediately. An article without repairs uses three successful model calls; one evidence repair and one content revision allow at most six successful stage calls in total (plus bounded transport retries). This can consume more quota than the previous shared single-revision budget. No paid research services were added. Existing provider usage/billing still applies to Groq calls.
-- Strict structured output is used for the configured GPT-OSS models; other explicitly configured models use JSON mode with the same local schema validation. No silent model switching. The default draft output cap is 3,000 completion tokens, including reasoning; plan/review caps are 1,500. Total source context is bounded to 6,000 characters. A conservative bytes/3 input-token estimate reduces output allowance within a 7,500-token request budget, below the documented 8K Groq free-tier TPM cap. This is a heuristic, not a provider tokenizer or an account quota guarantee. Requests that cannot leave 1,000 output tokens fail before calling the provider; articles are never partially reviewed to squeeze them in. Truncated responses are rejected.
+- Strict structured output is used for the configured GPT-OSS models; other explicitly configured models use JSON mode with the same local schema validation. No silent model switching. The default draft output cap is 3,000 completion tokens, including reasoning; plan/review caps are 1,500. Total source context is bounded to 6,000 characters. A conservative bytes/4 input-token estimate (measured text is about 4.9-5.5 bytes per token) reduces output allowance within a 7,500-token request budget, below the documented 8K Groq free-tier TPM cap. This is a heuristic, not a provider tokenizer or an account quota guarantee. Requests that cannot leave 1,000 output tokens fail before calling the provider; articles are never partially reviewed to squeeze them in. Truncated responses are rejected.
 - CLI/log errors contain application-owned codes and allowlisted numeric quota diagnostics (stage, attempts, status, token estimate, remaining quota and reset seconds), never raw provider bodies/headers, keys or prompts. `LOG_CHANNEL=stdout`, already set by Docker, now has a defined log channel.
 
 ## Configuration
@@ -68,6 +78,10 @@ php artisan blog:generate --dry-run --topic="SSH hardening: testing authenticati
 
 # Force a private draft even when auto-publication was configured.
 php artisan blog:generate --draft --topic="Cross-validation and data leakage in machine learning pipelines"
+
+# Why is nothing being published? Checks the key, model, waiting drafts and unused topics.
+# Add --sources to also fetch every unused topic's source pages.
+php artisan blog:check --sources
 
 # Read the latest rejected draft's feedback and failed blocks. No API call.
 php artisan blog:report

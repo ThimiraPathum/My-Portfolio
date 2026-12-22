@@ -42,11 +42,48 @@ class ResearchService
         $perSource = intdiv(min(24000, max(1000, (int) config('blog_agent.research_chars'))), count($sources));
         foreach ($sources as &$source) {
             $source['document_sha256'] = $source['sha256'];
-            $source['text'] = mb_substr($source['text'], 0, $perSource);
+            [$source['text'], $source['excerpt_offset']] = $this->excerpt($source['text'], $topic['title'] ?? '', $perSource);
             $source['sha256'] = hash('sha256', $source['text']);
         }
         unset($source);
 
         return $sources;
+    }
+
+    private function excerpt(string $text, string $title, int $limit): array
+    {
+        $terms = array_values(array_unique(array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($title)),
+            fn ($term) => mb_strlen($term) >= 4 && ! in_array($term, ['with', 'from', 'into', 'using', 'understanding', 'about', 'through'], true))));
+        $bestOffset = 0;
+        $bestScore = -1;
+        $last = max(0, mb_strlen($text) - $limit);
+        $offsets = [0, $last];
+        for ($offset = max(1, intdiv($limit, 4)); $offset < $last; $offset += max(1, intdiv($limit, 4))) {
+            $offsets[] = $offset;
+        }
+        sort($offsets);
+        foreach (array_unique($offsets) as $offset) {
+            $window = mb_strtolower(mb_substr($text, $offset, $limit));
+            $score = 0;
+            foreach ($terms as $term) {
+                $count = preg_match_all('/\b'.preg_quote(preg_replace('/s$/u', '', $term), '/').'s?\b/u', $window);
+                $score += $count ? 8 + min(4, $count) : 0;
+            }
+            if ($score > $bestScore) {
+                $bestScore = $score;
+                $bestOffset = $offset;
+            }
+        }
+        // Select one contiguous source window, never stitch passages into a quote.
+        $excerpt = mb_substr($text, $bestOffset, $limit);
+        if ($bestOffset > 0 && preg_match('/^\S+\s+/u', $excerpt, $match)) {
+            $bestOffset += mb_strlen($match[0]);
+            $excerpt = mb_substr($excerpt, mb_strlen($match[0]));
+        }
+        if ($bestOffset + mb_strlen($excerpt) < mb_strlen($text)) {
+            $excerpt = preg_replace('/\s+\S*$/u', '', $excerpt);
+        }
+
+        return [$excerpt, $bestOffset];
     }
 }

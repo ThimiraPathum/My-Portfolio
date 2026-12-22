@@ -33,6 +33,9 @@ class GenerateBlogPost extends Command
             }
             $this->info('AI Blog Agent V2: research -> plan -> draft -> validate -> save');
             $result = $agent->run($this->option('topic'), $this->option('source'), $dryRun, (bool) $this->option('draft'));
+            foreach ($result['skipped'] as $title => $reason) {
+                $this->warn("Skipped \"{$title}\": {$reason}");
+            }
             if ($dryRun) {
                 $this->line(json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
             } else {

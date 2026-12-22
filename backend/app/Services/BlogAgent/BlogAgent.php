@@ -20,7 +20,38 @@ class BlogAgent
     public function run(?string $manual, array $urls, bool $dryRun, bool $forceDraft): array
     {
         $this->client->ready();
-        $topic = $this->topics->select($manual, $urls);
+        // One unreachable page or weak draft must not cost the whole scheduled run.
+        // An explicitly requested topic is never silently replaced by another.
+        $limit = $manual !== null || $urls ? 1 : min(5, max(1, (int) config('blog_agent.max_topics', 3)));
+        $skipped = [];
+        $last = null;
+        for ($attempt = 1; $attempt <= $limit; $attempt++) {
+            try {
+                $topic = $this->topics->select($manual, $urls, array_keys($skipped));
+            } catch (AgentException $e) {
+                throw $last ?? $e;
+            }
+            try {
+                return $this->write($topic, $dryRun, $forceDraft) + ['skipped' => $skipped];
+            } catch (AgentException $e) {
+                if (! $this->topicFailure($e->reason)) {
+                    throw $e;
+                }
+                $skipped[$topic['title']] = $e->reason;
+                $last = $e;
+            }
+        }
+        throw $last;
+    }
+
+    /** Credential, quota and provider outages affect every topic, so they stop the run. */
+    private function topicFailure(string $reason): bool
+    {
+        return (bool) preg_match('/^(research_|quality_rejected|topic_outdated|article_duplicate|api_context_budget_exceeded|api_incomplete_response|api_invalid_json|api_schema_invalid)/', $reason);
+    }
+
+    private function write(array $topic, bool $dryRun, bool $forceDraft): array
+    {
         $sources = $this->research->collect($topic);
         $context = ['topic' => $topic, 'sources' => $sources];
         $plan = $this->client->json('plan', $this->prompts->for('plan', $topic['category']), $context);

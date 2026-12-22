@@ -4,7 +4,9 @@ Latest backend verification on 2026-10-29 before push; earlier frontend and tran
 
 ## Results
 
-- Full backend suite after passage-ID evidence selection: **104 tests, 360 assertions passed**, PHP 8.5.8 / PHPUnit 11.5.56. Includes 88 Blog Agent tests and 16 existing backend tests. New coverage verifies verbatim Unicode/long-source passage preservation, ID resolution in strict and JSON modes, unknown-ID and spoofed-field rejection, compact review context with all source text, and continued semantic rejection despite valid IDs. Existing tests cover both bounded repair budgets, disabled repairs, old reports, and quota handling. Mocked provider fixtures now explicitly translate their persisted draft shape into the passage-selection response format; no live provider response was used.
+- Full backend suite after article-depth and presentation improvements: **108 tests, 384 assertions passed**, PHP 8.5.8 / PHPUnit 11.5.56. Includes 92 Blog Agent tests and 16 existing backend tests. New checks cover outline-like drafts, collapsed vs multiline lists, preprocessing/leakage heading distinctions, numbered references outside code fences, and relevant contiguous source windows with retained offsets and hashes. Earlier passage-selection, semantic-rejection, repair-budget and quota tests remain in the suite. Provider responses are mocked.
+- Frontend build after the reading-layout changes passed. The revised 705-word body was inspected in a local browser preview at the available approximately 855px viewport: title/excerpt/date/read time, body, citations, code, checklist and references. A separate 375px device preview was not available in the browser interface and is not claimed.
+- The reviewed replacement article's Python snippet executed successfully with local scikit-learn 1.9.1, returning five CV scores and a valid held-out score. No benchmark claims or scores were added to the article. The production post body was not overwritten.
 - Frontend production build: TypeScript and Vite passed. All nine category cover assets are included.
 - PHP syntax checks on the command, services and modified configuration: passed.
 - Laravel Pint formatting applied to the new/rewritten PHP implementation and tests.
@@ -32,6 +34,9 @@ The Windows execution sandbox's PHP readability check initially blocked Composer
 | `backend/config/filesystems.php` | Dedicated private evidence disk in persistent storage. |
 | `backend/config/logging.php` | Defines the stdout log channel already selected by Docker. |
 | `backend/routes/console.php` | Retains daily 09:00 and adds overlap protection. |
+| `frontend/src/pages/BlogPost.tsx` | Article header, excerpt, reading time, reading column and accessible comment field labels. |
+| `frontend/src/components/MarkdownRenderer.tsx` | Opt-in article typography and compact numbered source links. |
+| `frontend/src/index.css` | Scoped long-form article reading styles. |
 
 ## New files
 
@@ -62,6 +67,7 @@ The Windows execution sandbox's PHP readability check initially blocked Composer
 | `docker-compose.ai.yml` | Optional key-only runtime overlay. |
 | `docs/blog-agent-v2/README.md` | Architecture, limitations, configuration and exact rollout/verification instructions. |
 | `docs/blog-agent-v2/VERIFICATION.md` | This report and full file inventory. |
+| `docs/blog-agent-v2/editorial/cross-validation-revised.md` | Reviewed replacement body for post #62; not automatically published. |
 | `docs/blog-agent-v2/examples/ai_ml.md` | Simulated AI/ML example. |
 | `docs/blog-agent-v2/examples/cybersecurity.md` | Simulated cautious technical example. |
 | `docs/blog-agent-v2/examples/film_tv.md` | Simulated editorial example. |
