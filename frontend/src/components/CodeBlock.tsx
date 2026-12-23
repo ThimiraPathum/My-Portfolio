@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import type { CSSProperties } from 'react';
+import oneLight from 'react-syntax-highlighter/dist/esm/styles/prism/one-light';
 import javascript from 'react-syntax-highlighter/dist/esm/languages/prism/javascript';
 import typescript from 'react-syntax-highlighter/dist/esm/languages/prism/typescript';
 import jsx from 'react-syntax-highlighter/dist/esm/languages/prism/jsx';
@@ -32,20 +32,10 @@ SyntaxHighlighter.registerLanguage('go', go);
 SyntaxHighlighter.registerLanguage('docker', docker);
 SyntaxHighlighter.registerLanguage('markdown', markdown);
 
-const tokens = (names: string, style: CSSProperties) => Object.fromEntries(names.split(' ').map(name => [name, style]));
-
-// Every colour here passes AA contrast on the sand background.
-const theme: Record<string, CSSProperties> = {
-  'code[class*="language-"]': { color: '#3a352b', background: 'none', whiteSpace: 'pre', tabSize: 2 },
-  'pre[class*="language-"]': { color: '#3a352b', overflow: 'auto' },
-  ...tokens('comment prolog doctype cdata', { color: '#6f6856', fontStyle: 'italic' }),
-  ...tokens('punctuation operator', { color: '#655d4c' }),
-  ...tokens('keyword atrule important selector', { color: '#8c3f1d' }),
-  ...tokens('string char attr-value regex inserted', { color: '#4c6326' }),
-  ...tokens('number boolean constant symbol variable', { color: '#8a5a00' }),
-  ...tokens('function class-name tag builtin', { color: '#6d4a12', fontWeight: 600 }),
-  ...tokens('attr-name property', { color: '#7a4a2a' }),
-  ...tokens('deleted', { color: '#a03030' }),
+const theme = {
+  ...oneLight,
+  comment: { ...oneLight["comment"], color: "#6b7280", fontStyle: "italic" },
+  prolog: { ...oneLight["prolog"], color: "#6b7280" },
 };
 
 interface CodeBlockProps {
@@ -57,20 +47,38 @@ export default function CodeBlock({ language, value }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    try { await navigator.clipboard.writeText(value); } catch { return; /* The browser refused clipboard access. */ }
+    await navigator.clipboard.writeText(value);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
 
   return (
-    <div className="my-6 overflow-hidden rounded-md border border-line bg-sand font-sans">
-      <div className="flex items-center justify-between border-b border-line pl-4 pr-1 text-xs text-soft">
-        <span>{language === 'text' ? 'Code' : language}</span>
-        <button type="button" onClick={handleCopy} className="min-h-9 px-3 font-semibold hover:text-ink" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button>
+    <div className="relative group my-5 rounded-lg overflow-hidden border border-black/[0.12] shadow-sm">
+      <div className="flex items-center justify-between px-4 py-2 bg-black/[0.04] border-b border-black/[0.08]">
+        <span className="text-xs font-mono text-black/50 uppercase tracking-wide">
+          {language || "code"}
+        </span>
+        <button
+          onClick={handleCopy}
+          className="text-xs text-black/50 hover:text-black/80 transition-colors"
+        >
+          {copied ? "Copied" : "Copy"}
+        </button>
       </div>
-      <SyntaxHighlighter language={language} style={theme}
-        customStyle={{ margin: 0, padding: '1rem', background: 'transparent', fontSize: '0.875rem', lineHeight: 1.65 }}
-        codeTagProps={{ style: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' } }}>
+      <SyntaxHighlighter
+        language={language || "text"}
+        style={theme}
+        customStyle={{
+          margin: 0,
+          padding: "1rem",
+          background: "#f7f9fc",
+          fontSize: "0.875rem",
+          lineHeight: 1.6,
+        }}
+        codeTagProps={{
+          style: { fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" },
+        }}
+      >
         {value}
       </SyntaxHighlighter>
     </div>

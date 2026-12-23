@@ -76,8 +76,8 @@ class PublicApiTest extends TestCase
         $this->postJson('/api/auth/forgot-password', ['email' => 'admin@example.test'])->assertServiceUnavailable();
     }
 
-    public function test_settings_include_the_editable_story(): void
+    public function test_settings_include_the_homepage_and_bio_text(): void
     {
-        $this->getJson('/api/settings')->assertOk()->assertJsonStructure(['about_journey', 'home_status', 'home_summary', 'resume_url']);
+        $this->getJson('/api/settings')->assertOk()->assertJsonStructure(['about_bio', 'home_status', 'home_summary', 'resume_url']);
     }
 }

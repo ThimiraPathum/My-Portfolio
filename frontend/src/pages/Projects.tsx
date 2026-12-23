@@ -1,41 +1,259 @@
-import { useState } from 'react';
-import { getProjects } from '../api';
 import LoadError from '../components/LoadError';
-import ProjectCard from '../components/ProjectCard';
-import Reveal from '../components/Reveal';
 import SectionTitle from '../components/SectionTitle';
-import { useRemote } from '../hooks/useRemote';
-import { categoryLabel } from '../lib/categories';
+import { stripMarkdown } from '../lib/stripMarkdown';
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FiGithub, FiExternalLink, FiFilter, FiArrowRight, FiCode } from 'react-icons/fi';
+import { NavLink } from 'react-router-dom';
+import { getProjects, getSafeUrl } from '../api';
 
-export default function Projects() {
-  const { data: projects = [], error, loading, retry } = useRemote('projects', getProjects);
+interface Project {
+  id: number;
+  title: string;
+  description: string;
+  image_url: string | null;
+  gallery: string[] | null;
+  video_url: string | null;
+  tech_stack: string[];
+  github_url: string | null;
+  live_url: string | null;
+  category: string;
+  featured: boolean;
+  coming_soon: boolean;
+}
+
+interface ProjectsProps {
+  limit?: number;
+}
+
+const categoryLabels: Record<string, string> = {
+  All: 'All',
+  web: 'Web',
+  iot: 'IoT',
+  design: 'System Design',
+  research: 'Research',
+};
+
+export default function Projects({ limit }: ProjectsProps) {
+  const [projects, setProjects] = useState<Project[]>([]);
   const [filter, setFilter] = useState('All');
-  const categories = ['All', ...new Set(projects.map(project => project.category))];
-  const shown = filter === 'All' ? projects : projects.filter(project => project.category === filter);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => {
+    setError(false);
+    setLoading(true);
+    setAttempt(value => value + 1);
+  };
+
+  useEffect(() => {
+    getProjects()
+      .then(({ data }) => setProjects(data))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, [attempt]);
+
+  const categories = ['All', ...Array.from(new Set(projects.map((p) => p.category)))];
+  
+  let displayedProjects = filter === 'All' ? projects : projects.filter((p) => p.category === filter);
+  if (limit && limit > 0) {
+    displayedProjects = displayedProjects.slice(0, limit);
+  }
 
   return (
-    <section aria-busy={loading} className="section">
-      <div className="wrap">
-        <SectionTitle title="Projects" />
-        {categories.length > 2 && (
-          <div className="mt-6 flex flex-wrap gap-x-7 border-b border-line" role="group" aria-label="Filter projects by category">
-            {categories.map(category => (
-              <button key={category} type="button" aria-pressed={filter === category} onClick={() => setFilter(category)} className="filter -mb-px">{categoryLabel(category)}</button>
-            ))}
-          </div>
-        )}
-        <div className="mt-10 lg:mt-12">
-          {error ? <LoadError subject="projects" onRetry={retry} /> : loading ? (
-            <div className="space-y-14" role="status" aria-label="Loading projects">
-              {[0, 1, 2].map(row => <div key={row} className="grid gap-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"><div className="skeleton aspect-[21/10]" /><div className="skeleton h-56" /></div>)}
-            </div>
-          ) : (
-            <div className="space-y-14 lg:space-y-20">
-              {shown.map((project, index) => <Reveal key={project.id}><ProjectCard project={project} layout="row" eager={index === 0} /></Reveal>)}
-              {shown.length === 0 && <p className="text-soft">{projects.length ? 'No projects in this category yet.' : 'Projects will appear here when published.'}</p>}
+    <section id="projects-section" aria-busy={loading} className="pt-24 pb-20 px-5 sm:px-6">
+      <div className="section-container">
+        {/* Heading */}
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="section-header mb-6">
+          <SectionTitle title={limit ? 'Featured Projects' : 'My Projects'} />
+
+          {/* Filter tabs — rendered only when not limited */}
+          {!limit && (
+            <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={filter === cat}
+                  onClick={() => setFilter(cat)}
+                  className="min-h-11 px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
+                  style={{
+                    background: filter === cat ? 'var(--tint-strong)' : 'transparent',
+                    color: filter === cat ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                    border: `1px solid ${filter === cat ? 'var(--border-hover)' : 'var(--border)'}`,
+                  }}
+                >
+                  {cat === 'All' && <FiFilter size={12} />}
+                  {categoryLabels[cat] ?? cat}
+                </button>
+              ))}
             </div>
           )}
-        </div>
+        </motion.div>
+
+        {error ? <LoadError subject="projects" onRetry={retry} /> : loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {[...Array(limit || 4)].map((_, i) => (
+              <div key={i} className="glass h-80 animate-pulse rounded-2xl" />
+            ))}
+          </div>
+        ) : (
+          <div>
+            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <AnimatePresence>
+                {displayedProjects.map((project, i) => {
+                  const coverImage = project.image_url || (project.gallery && project.gallery.length > 0 ? project.gallery[0] : null);
+
+                  return (
+                    <motion.div
+                      key={project.id}
+                      layout
+                      initial={{ opacity: 0, y: 30 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      whileHover={{ y: -6 }}
+                      transition={{ delay: i * 0.08, duration: 0.4 }}
+                      className="glass glass-hover p-0 group flex flex-col overflow-hidden rounded-2xl relative border"
+                      style={{ borderColor: 'var(--border)' }}
+                    >
+                      {/* Project Image Placeholder / Thumbnail */}
+                      <NavLink to={`/project/${project.id}`} tabIndex={-1} aria-hidden="true" className="block relative w-full aspect-[16/9] overflow-hidden bg-black/5" style={{ borderBottom: '1px solid var(--border)' }}>
+                        {coverImage ? (
+                          <img 
+                            src={getSafeUrl(coverImage)} 
+                            alt=""
+                            loading="lazy"
+                            className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400"
+                            style={{ background: 'var(--tint)' }}>
+                            <FiCode size={32} style={{ color: 'var(--accent-primary)' }} />
+                            <span className="mono text-xs uppercase tracking-wider">{project.category} Project</span>
+                          </div>
+                        )}
+
+                        {/* Category & Status Badges */}
+                        <div className="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
+                          {project.featured && (
+                            <span className="mono text-[10px] px-2.5 py-1 rounded-full font-semibold"
+                              style={{ color: '#fff', background: 'var(--accent-primary)' }}>
+                              ★ Featured
+                            </span>
+                          )}
+                          {project.coming_soon && (
+                            <span className="mono text-[10px] px-2.5 py-1 rounded-full font-semibold"
+                              style={{ color: 'var(--accent-primary)', background: '#fff', border: '1px solid var(--border)' }}>
+                              In Progress
+                            </span>
+                          )}
+                        </div>
+                      </NavLink>
+
+                      {/* Card Body */}
+                      <div className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          {/* Title */}
+                          <NavLink to={`/project/${project.id}`}>
+                            <h3 className="text-xl font-semibold mb-2.5 leading-snug transition-colors group-hover:text-[var(--accent-primary)]"
+                              style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
+                              {project.title}
+                            </h3>
+                          </NavLink>
+
+                          {/* Description */}
+                          <p className="text-sm leading-relaxed mb-4 line-clamp-3" style={{ color: 'var(--text-secondary)' }}>
+                            {stripMarkdown(project.description)}
+                          </p>
+
+                          {/* Tech Stack Tags */}
+                          {project.tech_stack && project.tech_stack.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mb-3">
+                              {project.tech_stack.slice(0, 5).map((tech) => (
+                                <span key={tech} className="tech-tag">{tech}</span>
+                              ))}
+                              {project.tech_stack.length > 5 && <NavLink to={`/project/${project.id}`} className="tech-tag">+{project.tech_stack.length - 5} more</NavLink>}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Action Buttons: View Live & GitHub */}
+                        <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+                          <NavLink
+                            to={`/project/${project.id}`}
+                            aria-label={`View details of ${project.title}`}
+                            className="text-sm font-semibold inline-flex min-h-11 items-center gap-1.5"
+                            style={{ color: 'var(--accent-primary)' }}
+                          >
+                            Details <FiArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+                          </NavLink>
+
+                          <div className="flex items-center gap-2">
+                            {project.github_url && (
+                              <a
+                                href={project.github_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all border group/btn"
+                                style={{
+                                  borderColor: 'var(--border)',
+                                  color: 'var(--text-secondary)',
+                                  background: 'transparent',
+                                }}
+                                onMouseEnter={(e) => {
+                                  e.currentTarget.style.color = 'var(--accent-primary)';
+                                  e.currentTarget.style.borderColor = 'var(--border-hover)';
+                                  e.currentTarget.style.background = 'var(--tint)';
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.color = 'var(--text-secondary)';
+                                  e.currentTarget.style.borderColor = 'var(--border)';
+                                  e.currentTarget.style.background = 'transparent';
+                                }}
+                              >
+                                <FiGithub size={13} />
+                                <span>GitHub</span>
+                              </a>
+                            )}
+                            {project.live_url && (
+                              <a
+                                href={project.live_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs hover:scale-105 transition-all"
+                              >
+                                <span>View Live</span>
+                                <FiExternalLink size={13} />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Prominent Centered "View All Projects" Button (rendered when limited to 2) */}
+            {limit && projects.length > limit && (
+              <div className="text-center mt-8">
+                <NavLink
+                  to="/projects"
+                  className="btn-primary px-8 py-3.5 rounded-xl inline-flex items-center gap-2 text-sm font-semibold shadow-md hover:scale-105 transition-all"
+                >
+                  View All Projects <FiArrowRight size={16} />
+                </NavLink>
+              </div>
+            )}
+          </div>
+        )}
+
+        {!loading && !error && displayedProjects.length === 0 && (
+          <div className="text-left py-16 mono text-sm" style={{ color: 'var(--text-secondary)' }}>
+            {projects.length ? 'No projects in this category yet.' : 'Projects will appear here when published.'}
+          </div>
+        )}
       </div>
     </section>
   );

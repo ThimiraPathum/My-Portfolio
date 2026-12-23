@@ -19,7 +19,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const loadSettings = async () => {
     try {
       const { data } = await getSettings();
-      if (!data || typeof data !== 'object') throw new Error('Unexpected settings response');
       setSettings(data);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* Storage may be unavailable. */ }
     } catch (e) {

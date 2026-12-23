@@ -40,9 +40,9 @@ export default function App() {
             style: {
               background: 'var(--bg-card)',
               color: 'var(--text-primary)',
-              border: '1px solid var(--border-hover)',
-              borderRadius: '6px',
-              fontSize: '15px',
+              border: '1px solid var(--border)',
+              fontFamily: 'Manrope, sans-serif',
+              fontSize: '14px',
               boxShadow: 'var(--shadow-md)',
             },
           }}
@@ -69,9 +69,7 @@ export default function App() {
             path="/*"
             element={
               <>
-                <a href="#content" className="skip-link">Skip to content</a>
                 <Navbar />
-                <main id="content" tabIndex={-1} className="outline-none">
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/about" element={<About />} />
@@ -84,7 +82,6 @@ export default function App() {
                   <Route path="/blog/:slug" element={<BlogPost />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
-                </main>
                 <Footer />
               </>
             }

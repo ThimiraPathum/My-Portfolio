@@ -1,114 +1,161 @@
-import { useCallback, useState } from 'react';
-import { isAxiosError } from 'axios';
-import { Link, useParams } from 'react-router-dom';
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
-import { getProject, getProjects, getSafeUrl } from '../api';
 import type { Project } from '../api/types';
-import Lightbox from '../components/Lightbox';
+import { useEffect, useState } from 'react';
+import { isAxiosError } from 'axios';
+import { useParams, NavLink } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import { FiArrowLeft, FiGithub, FiExternalLink, FiClock } from 'react-icons/fi';
+import { getProject, getSafeUrl } from '../api';
 import LoadError from '../components/LoadError';
-import MarkdownRenderer from '../components/MarkdownRenderer';
-import NotFoundMessage from '../components/NotFoundMessage';
-import Reveal from '../components/Reveal';
+import Lightbox from '../components/Lightbox';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { useRemote } from '../hooks/useRemote';
-import { categoryLabel, techName } from '../lib/categories';
-import { caseStudy, splitTitle } from '../lib/text';
+import MarkdownRenderer from "../components/MarkdownRenderer";
 
 export default function ProjectDetail() {
   const { id = '' } = useParams();
   // Remount per project so one project's state never shows under another's URL.
-  return <ProjectPage key={id} id={id} />;
+  return <ProjectView key={id} id={id} />;
 }
 
-function ProjectPage({ id }: { id: string }) {
-  const { data: project, error, retry } = useRemote(`project-${id}`, useCallback(() => getProject(id), [id]));
-  const missing = isAxiosError(error) && error.response?.status === 404;
-  useDocumentTitle(project?.title ?? (missing ? 'Project not found' : error ? 'Projects' : undefined));
-
-  if (missing) return <NotFoundMessage title="Project not found" to="/projects" link="All projects" />;
-  if (error) return <div className="section wrap min-h-[70vh]"><LoadError subject="this project" onRetry={retry} /></div>;
-  if (!project) return (
-    <div className="section wrap min-h-screen" role="status" aria-busy="true" aria-label="Loading project">
-      <div className="skeleton mb-5 h-12 max-w-md" /><div className="skeleton mb-12 h-6 max-w-xl" /><div className="skeleton aspect-[21/10]" />
-    </div>
-  );
-  return <CaseStudy project={project} />;
-}
-
-function CaseStudy({ project }: { project: Project }) {
-  const { data: projects = [] } = useRemote('projects', getProjects);
+function ProjectView({ id }: { id: string }) {
+  const [project, setProject] = useState<Project | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [openImage, setOpenImage] = useState<number | null>(null);
-  const { name, tagline } = splitTitle(project.title);
-  const { lead, body } = caseStudy(project.description);
-  const gallery = Array.isArray(project.gallery) ? project.gallery : [];
-  const position = projects.findIndex(item => item.id === project.id);
-  const next = projects.length > 1 && position >= 0 ? projects[(position + 1) % projects.length] : null;
+  const reduceMotion = useReducedMotion();
+  useDocumentTitle(project?.title ?? (loading ? undefined : failed ? 'Projects' : 'Project not found'));
+
+  useEffect(() => {
+    let active = true;
+    getProject(id)
+      .then(({ data }) => { if (active) setProject(data); })
+      // Only a 404 means "not found"; anything else can be retried.
+      .catch(error => { if (active) setFailed(!(isAxiosError(error) && error.response?.status === 404)); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [id, attempt]);
+
+  if (failed) {
+    return (
+      <main className="mx-auto min-h-screen max-w-4xl px-5 pt-32 sm:px-6">
+        <LoadError subject="this project" onRetry={() => { setFailed(false); setLoading(true); setAttempt(value => value + 1); }} />
+      </main>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center pt-20">
+        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: 'var(--accent-primary)', borderTopColor: 'transparent' }} />
+      </div>
+    );
+  }
+
+  if (!project) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center pt-20">
+        <h1 className="text-2xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Project not found</h1>
+        <NavLink to="/projects" style={{ color: 'var(--accent-primary)' }}>← Back to Projects</NavLink>
+      </div>
+    );
+  }
 
   return (
-    <article className="section">
-      <div className="wrap">
-        <Link to="/projects" className="quiet-link mb-6 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold"><FiArrowLeft size={16} aria-hidden="true" /> All projects</Link>
+    <main className="pt-24 pb-20 px-5 sm:px-6 min-h-screen">
+      <div className="max-w-4xl mx-auto">
+        <NavLink to="/projects" className="inline-flex items-center gap-2 text-sm mono mb-8 transition-colors"
+          style={{ color: 'var(--accent-primary)' }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-tertiary)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--accent-primary)'; }}
+        >
+          <FiArrowLeft /> Back to Projects
+        </NavLink>
 
-        <header className="mb-10 lg:mb-12">
-          <h1 className="text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl lg:text-6xl">{name}</h1>
-          {tagline && <p className="mt-3 text-xl font-medium text-gold-text lg:text-2xl">{tagline}</p>}
-          {lead && <p className="reading mt-6 max-w-[44rem]">{lead}</p>}
-          {(project.live_url || project.github_url) && (
-            <div className="mt-7 flex flex-wrap gap-3">
-              {project.live_url && <a href={project.live_url} target="_blank" rel="noreferrer" className="btn-primary">Visit the live site <FiArrowUpRight size={17} aria-hidden="true" /></a>}
-              {project.github_url && <a href={project.github_url} target="_blank" rel="noreferrer" className="btn-outline">Source code <FiArrowUpRight size={17} aria-hidden="true" /></a>}
-            </div>
-          )}
-        </header>
-
-        {project.video_url ? (
-          // The recordings are tens of megabytes, so nothing downloads until the visitor presses play.
-          <video src={getSafeUrl(project.video_url)} poster={project.image_url ? getSafeUrl(project.image_url) : undefined} controls playsInline preload="none"
-            aria-label={`${name} demo video`} className="aspect-[21/10] w-full rounded-md border border-line bg-charcoal-deep object-contain" />
-        ) : project.image_url && (
-          <img src={getSafeUrl(project.image_url)} alt={`${name} main screen`} width={1917} height={910} fetchPriority="high" className="h-auto w-full rounded-md border border-line bg-sand" />
-        )}
-
-        <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,8fr)] lg:gap-16">
-          <dl className="h-fit space-y-5 text-[0.9375rem] lg:sticky lg:top-24">
-            <div><dt className="text-sm text-soft">Type</dt><dd className="font-semibold">{categoryLabel(project.category)}</dd></div>
-            {project.coming_soon && <div><dt className="text-sm text-soft">Status</dt><dd className="font-semibold">In progress</dd></div>}
-            {project.tech_stack?.length > 0 && (
-              <div><dt className="text-sm text-soft">Built with</dt><dd className="mt-0.5 leading-relaxed">{project.tech_stack.map(techName).join(', ')}</dd></div>
+        <motion.article initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <header className="mb-10 text-center">
+            {project.coming_soon && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs mono mb-4"
+                style={{ background: 'var(--tint-strong)', color: 'var(--accent-primary)', border: '1px solid var(--border)' }}>
+                <FiClock size={12} /> In Progress
+              </div>
             )}
-          </dl>
-          {body && <MarkdownRenderer content={body} className="case-study max-w-[44rem] text-[1.0625rem] leading-[1.75]" />}
-        </div>
-
-        {gallery.length > 0 && (
-          <section className="mt-16 lg:mt-20" aria-labelledby="screens">
-            <h2 id="screens" className="mb-6 text-2xl font-semibold tracking-tight">Screens</h2>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-              {gallery.map((image, index) => (
-                <button key={image} type="button" onClick={() => setOpenImage(index)} aria-label={`Enlarge screenshot ${index + 1} of ${name}`} className="shot cursor-zoom-in hover:border-gold">
-                  <img src={getSafeUrl(image)} alt="" width={1917} height={910} loading="lazy" decoding="async" />
-                </button>
+            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
+              {project.title}
+            </h1>
+            
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+              {project.tech_stack?.map((tech: string) => (
+                <span key={tech} className="px-3 py-1 rounded-full text-sm"
+                  style={{ background: 'var(--tint-strong)', color: 'var(--accent-primary)', border: '1px solid var(--border)' }}>
+                  {tech}
+                </span>
               ))}
             </div>
-          </section>
-        )}
 
-        {next && (
-          <Reveal className="mt-16 border-t border-line-strong pt-8 lg:mt-24">
-            <Link to={`/project/${next.id}`} className="flex items-center justify-between gap-6">
-              <span><span className="block text-sm text-soft">Next project</span><span className="mt-1 block text-2xl font-semibold tracking-tight">{splitTitle(next.title).name}</span></span>
-              <FiArrowRight className="arrow text-gold-text" size={26} aria-hidden="true" />
-            </Link>
-          </Reveal>
-        )}
+            {(project.github_url || project.live_url) && <div className="flex justify-center gap-4 mb-10">
+              {project.github_url && (
+                <a href={project.github_url} target="_blank" rel="noreferrer"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg transition"
+                  style={{ background: 'var(--tint)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
+                  <FiGithub /> Source Code
+                </a>
+              )}
+              {project.live_url && (
+                <a href={project.live_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg btn-primary transition">
+                  <FiExternalLink /> Live Demo
+                </a>
+              )}
+            </div>}
+          </header>
+
+          {/* Media Section */}
+          <div className="space-y-8 mb-12">
+            {project.image_url && (
+              <div className="w-full overflow-hidden" style={{ borderRadius: '16px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}>
+                <img src={getSafeUrl(project.image_url)} alt={project.title} className="w-full h-auto max-h-[600px] object-contain" style={{ background: 'var(--bg-secondary)' }} />
+              </div>
+            )}
+            
+            {project.video_url && (
+              <div className="w-full overflow-hidden" style={{ borderRadius: '16px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}>
+                <video 
+                  src={getSafeUrl(project.video_url)} 
+                  controls 
+                  autoPlay={!reduceMotion}
+                  loop 
+                  muted 
+                  playsInline
+                  preload="metadata"
+                  aria-label={`${project.title} demo video`}
+                  className="w-full aspect-video max-h-[600px] bg-slate-900 object-contain"
+                />
+              </div>
+            )}
+            
+            {project.gallery && Array.isArray(project.gallery) && project.gallery.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {project.gallery.map((img: string, i: number) => (
+                  <button key={img} type="button" onClick={() => setOpenImage(i)} aria-label={`Enlarge screenshot ${i + 1} of ${project.title}`}
+                    className="overflow-hidden group cursor-zoom-in" style={{ borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <img src={getSafeUrl(img)} alt="" loading="lazy" className="w-full aspect-video object-cover object-top group-hover:scale-[1.03] transition-transform duration-500" />
+                  </button>
+                ))}
+              </div>
+            )}
+            
+          </div>
+
+          <div className="glass p-5 sm:p-8" style={{ lineHeight: '1.7' }}>
+            <h2 className="text-xl font-bold mb-4 mt-0 pb-2" style={{ color: 'var(--text-primary)', borderBottom: '1px solid var(--border)', fontFamily: 'var(--font-display)' }}>About the Project</h2>
+            <MarkdownRenderer content={project.description} className="keep-line-breaks" />
+          </div>
+        </motion.article>
       </div>
-
-      {openImage !== null && gallery[openImage] && (
-        <Lightbox title={`${name}, screenshot ${openImage + 1} of ${gallery.length}`} href={getSafeUrl(gallery[openImage])} onClose={() => setOpenImage(null)}
-          onStep={gallery.length > 1 ? step => setOpenImage((openImage + step + gallery.length) % gallery.length) : undefined}>
-          <img src={getSafeUrl(gallery[openImage])} alt={`${name} screenshot ${openImage + 1}`} width={1917} height={910} className="h-auto max-h-[80vh] w-full object-contain" />
+      {openImage !== null && project.gallery?.[openImage] && (
+        <Lightbox title={`${project.title}: screenshot ${openImage + 1} of ${project.gallery.length}`} href={getSafeUrl(project.gallery[openImage])} onClose={() => setOpenImage(null)}>
+          <img src={getSafeUrl(project.gallery[openImage])} alt={`${project.title} screenshot ${openImage + 1}`} className="max-h-[78vh] max-w-full rounded-lg object-contain" />
         </Lightbox>
       )}
-    </article>
+    </main>
   );
 }

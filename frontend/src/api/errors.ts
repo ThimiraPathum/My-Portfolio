@@ -2,7 +2,6 @@ import { isAxiosError } from 'axios';
 
 export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (isAxiosError(error)) {
-    if (error.response?.status === 429) return 'Too many attempts. Please wait a few minutes and try again.';
     const data = error.response?.data;
     if (data && typeof data === 'object') {
       const validation = Object.values(data.errors ?? {}).flat().find(value => typeof value === 'string');

@@ -1,9 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
-<title id="title">Film &amp; Television</title>
-<rect width="1200" height="630" fill="#f1e8d4"/>
-<rect x="28.5" y="28.5" width="1143" height="573" fill="none" stroke="#a47c39"/>
-<text x="92" y="290" font-family="Georgia, 'Times New Roman', serif" font-size="96" letter-spacing="-2" fill="#282621">Film &amp;</text>
-<text x="92" y="394" font-family="Georgia, 'Times New Roman', serif" font-size="96" letter-spacing="-2" fill="#282621">Television</text>
-<path d="M92 520h72" stroke="#a47c39" stroke-width="3"/>
-<text x="92" y="560" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#656158">Thimira Pathum</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Film &amp; Television — editorial illustration</title>
+<desc id="desc">Neutral abstract category cover, not a photograph or official artwork.</desc>
+<rect width="1200" height="630" fill="#142647"/>
+<circle cx="1060" cy="170" r="290" fill="#1d3461"/>
+<circle cx="1060" cy="170" r="210" fill="none" stroke="#c4924a" stroke-width="2"/>
+<path d="M800 620 L1100 330 L1250 480" fill="none" stroke="#c4924a" stroke-width="2"/>
+<rect x="72" y="72" width="42" height="5" rx="2" fill="#e4c27f"/>
+<text x="72" y="128" font-family="Arial, sans-serif" font-size="18" letter-spacing="3" fill="#c3ccdc">THIMIRA PATHUM · JOURNAL</text>
+<text x="72" y="318" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#ffffff">Film &amp; Television</text>
+<text x="72" y="380" font-family="Arial, sans-serif" font-size="23" fill="#c3ccdc">Ideas, evidence and perspective.</text>
+<text x="72" y="557" font-family="Arial, sans-serif" font-size="14" letter-spacing="2" fill="#8f9db8">EDITORIAL ILLUSTRATION / 07</text>
 </svg>
